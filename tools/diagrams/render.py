@@ -11,7 +11,7 @@ network map's dark style). Run after a change to the scenarios' data:
 
   ride-request-route-query.png   ride.py         the ride request beside "Which route keeps the video call?"
   ota-vehicle-quote-query.png    ota.py          a car and the campaign beside "Where should this car download?"
-  green-carrier-sleep-query.png  green.py        a carrier and the energy policy beside "Can this carrier sleep?"
+  green-cell-sleep-query.png     green.py        a capacity cell and the energy policy beside "Can this cell sleep?"
   green-night-incident.png       night.py        the transit alert, the lesson, the night's timeline and power
   fleet-architecture.png         architecture.html  data in and out of the operational data layer
 
@@ -95,7 +95,7 @@ def main():
         tmp = Path(tmp)
         profile = str(tmp / "chrome")
         for gen, name in [("ride", "ride-request-route-query"), ("ota", "ota-vehicle-quote-query"),
-                          ("green", "green-carrier-sleep-query")]:
+                          ("green", "green-cell-sleep-query")]:
             html = tmp / f"{name}.html"
             subprocess.run([sys.executable, str(HERE / f"{gen}.py"), str(html)], check=True)
             shot(html, OUT / f"{name}.png", profile)

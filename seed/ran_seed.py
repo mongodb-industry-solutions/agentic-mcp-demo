@@ -6,7 +6,7 @@
 """
 Seed the Midtown radio network of the network map into network_twin (NETWORK_DB):
 the night shift (Green Autonomous Networks, web/ran_network.py: the
-carrier's inventory, 3GPP PM counters, forecasts, service promises, energy
+operator's inventory, 3GPP PM counters, forecasts, service promises, energy
 policy and intent, grid and transit signals) and the robotaxi afternoon
 (web/fleet_network.py: the fleet's cars, the OTA campaign and the network's
 per-vehicle offers, backhaul topology, price tiers, the ride request, and

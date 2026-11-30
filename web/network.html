@@ -138,7 +138,7 @@
       <div class="row"><span class="sw" style="background:rgba(0,237,100,.35)"></span>Coverage layer (700 MHz LTE): always on</div>
       <div class="row"><span class="sw" style="background:rgba(0,237,100,.9)"></span>Capacity layer (C-band 5G, 64 antennas): can sleep</div>
       <div class="row"><span class="sw" style="background:#00ED64"></span><span class="sw" style="background:#FFC010"></span><span class="sw" style="background:#FF5A5F"></span>load: &lt;50% · 50–75% · &gt;75%</div>
-      <div class="row"><span class="sw" style="border:1px solid #9FB4BE"></span>capacity carrier asleep (grey outline)</div>
+      <div class="row"><span class="sw" style="border:1px solid #9FB4BE"></span>capacity cell asleep (grey outline)</div>
       <div class="row"><span class="sw" style="border-radius:50%;border:1px solid #00ED64;background:rgba(0,237,100,.45)"></span>small cell on a lamp post (5G, short range): can sleep</div>
       <div class="row"><span class="sw" style="background:#6EA8FE"></span><span class="sw" style="background:#00ED64"></span>mast height = site power now; green = saving</div>
       <div class="row"><span class="sw" style="background:linear-gradient(90deg,#3b0764,#f97316)"></span>people (connected devices, anonymous counts)</div>
@@ -155,7 +155,7 @@
       <div class="kpi"><div class="l">vs. always-on</div><div class="v ok" id="kSave">–</div></div>
       <div class="kpi"><div class="l">Saved since 18:00</div><div class="v" id="kKwh">–</div></div>
       <div class="kpi"><div class="l">CO₂ avoided · cost saved</div><div class="v" id="kCo2">–</div></div>
-      <div class="kpi"><div class="l">Capacity carriers asleep</div><div class="v" id="kSleep">–</div></div>
+      <div class="kpi"><div class="l">Capacity cells asleep</div><div class="v" id="kSleep">–</div></div>
       <div class="kpi"><div class="l">QoS promises kept</div><div class="v ok" id="kQos">–</div></div>
       <div class="kpi big"><div class="l">Energy intent progress since 20:00 (target 15%)</div><div class="v" id="kIntent">–</div></div>
       <div class="kpi big"><div class="l">Grid (NYISO Zone J, illustrative)</div><div class="v" id="kGrid" style="font-size:14px">–</div></div>
@@ -210,14 +210,14 @@ const POL = DOCS.energy_policy[0];
 const POLICY = { sleep_fcst_lt: POL.sleep_if.forecast_load_next_hour_lt_pct, cov_after_offload_lt: POL.sleep_if.coverage_after_offload_lt_pct,
                  wake_cov_gt: POL.wake_if.coverage_load_gt_pct, wake_intervals: POL.wake_if.for_minutes, min_awake_min: POL.min_awake_min,
                  max_asleep_pct: POL.max_capacity_asleep_pct, offload_factor: POL.offload_factor };
-// carriers a service promise forbids to sleep (e.g. an enterprise slice)
+// cells a service promise forbids to sleep (e.g. an enterprise slice)
 const BLOCKED = new Set(DOCS.service_commitments.flatMap(p => p.cell_ids || []));
 const SITES = DOCS.ran_sites.map(d => ({ id: d._id, name: d.name, lat: d.location.coordinates[1], lng: d.location.coordinates[0],
                                          area: d.area_type, doc: d }));
 // one seeded random source for the people dots, so every reload tells the same story
 let seed = 7;
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-const cells = [];                               // one entry per sector: coverage + capacity carrier
+const cells = [];                               // one entry per sector: coverage + capacity cell
 for (const s of SITES) {
   s.sectors = s.doc.sectors.map(sd => {
     const capDoc = CELLDOCS[`${s.id}-N77-${sd.sector}`];
@@ -304,7 +304,7 @@ let LESSON_T = 0, PENN_PEAK = 0;   // the lesson's numbers come from the simulat
       if (n) {   // one log line per 15-minute decision; the evidence stays per site
         const names = groups.map(g => g.site.name);
         const list = names.length > 3 ? `${names.slice(0, 3).join(", ")} +${names.length - 3}` : names.join(", ");
-        log.push({ t, who: "agent", id: first, text: `${n} capacity carrier${n > 1 ? "s" : ""} to sleep at ${list}. Forecast ≤ ${Math.round(fcMax)}% load next hour; ` +
+        log.push({ t, who: "agent", id: first, text: `${n} capacity cell${n > 1 ? "s" : ""} to sleep at ${list}. Forecast ≤ ${Math.round(fcMax)}% load next hour; ` +
           `coverage after offload ≤ ${Math.round(covMax)}%; no promise blocks it. Saves ${kw.toFixed(1)} kW.` });
       }
     }
@@ -324,14 +324,14 @@ let LESSON_T = 0, PENN_PEAK = 0;   // the lesson's numbers come from the simulat
           s.state = "waking"; s.since = t; s.over = 0; s.peak = cov;
           const id = `EA-${String(actions.length + 1).padStart(4, "0")}`;
           actions.push({ id, t, kind: "wake", site: c.site, secs: [c.sec], cov, trigger: "reflex" });
-          log.push({ t, who: "reflex", id, text: `${c.site.name} sector ${c.sec}: coverage layer at ${Math.round(cov)}% for ${POLICY.wake_intervals} min → capacity carrier ${c.sec} waking (60 s).` });
+          log.push({ t, who: "reflex", id, text: `${c.site.name} sector ${c.sec}: coverage layer at ${Math.round(cov)}% for ${POLICY.wake_intervals} min → capacity cell ${c.sec} waking (60 s).` });
         }
       } else if (s.state === "waking") {
         s.peak = Math.max(s.peak || 0, cov);
         if (t - s.since >= 1) {
           s.state = "active"; s.since = t;
           if (c.site.id === "NYC-MTN-0412") PENN_PEAK = Math.max(PENN_PEAK, s.peak);
-          log.push({ t, who: "net", text: `${c.site.name} sector ${c.sec}: capacity carrier back. Coverage layer peaked at ${Math.round(s.peak)}%, now ${Math.round(10 + 0.15 * d)}%. Every QoS promise kept.` });
+          log.push({ t, who: "net", text: `${c.site.name} sector ${c.sec}: capacity cell back. Coverage layer peaked at ${Math.round(s.peak)}%, now ${Math.round(10 + 0.15 * d)}%. Every QoS promise kept.` });
           cov = 10 + 0.15 * d; cap = d;
         }
       }
@@ -375,11 +375,11 @@ let LESSON_T = 0, PENN_PEAK = 0;   // the lesson's numbers come from the simulat
     Object.assign(fr, { asleep: asleepNow, savedKwh, co2, usd, qos: kept / sectorMin, price: GRID.price[h], carbon: GRID.carbon[h] });
     frames.push(fr);
   }
-  // after the surge the agent's own 15-minute check puts the woken carriers back to sleep;
+  // after the surge the agent's own 15-minute check puts the woken cells back to sleep;
   // its first such decision at Penn Station is where it writes the lesson
   const resleep = actions.find(a => a.kind === "sleep" && a.site.id === "NYC-MTN-0412" && a.t > DISRUPTION.start);
   LESSON_T = resleep ? resleep.t : DISRUPTION.endAt + 15;
-  log.push({ t: LESSON_T, who: "agent", id: "LESSON", text: "Lesson stored: transit disruption at 34 St–Penn after midnight → keep one capacity carrier awake on the 8th Ave side until 02:00. Proposed as a canary for LA Union Station." });
+  log.push({ t: LESSON_T, who: "agent", id: "LESSON", text: "Lesson stored: transit disruption at 34 St–Penn after midnight → keep one capacity cell awake on the 8th Ave side until 02:00. Proposed as a canary for LA Union Station." });
   log.sort((a, b) => a.t - b.t);
 })();
 
@@ -526,13 +526,13 @@ function panel(t) {
     const p = 100 * (1 - a / b);
     $("kIntent").innerHTML = `<span class="${p >= 15 ? "ok" : "warn"}">${p.toFixed(1)}%</span> <small>${p >= 15 ? "on target" : "building up"}</small>`;
   }
-  const ph = t < 120 ? "Evening: offices emptying, everything awake" : t < 420 ? "The tide goes out: agent sleeps idle carriers"
+  const ph = t < 120 ? "Evening: offices emptying, everything awake" : t < 420 ? "The tide goes out: agent sleeps idle capacity cells"
     : t < DISRUPTION.start ? "Deep night: most capacity asleep" : t < DISRUPTION.endAt ? "Unplanned spike at Penn Station: reflex re-lift"
     : "Back to sleep, lesson learned";
   $("phase").textContent = ph;
   const tl = $("toast"); const alert = t >= DISRUPTION.start && t < DISRUPTION.start + 25;
   tl.style.display = alert ? "block" : "none";
-  if (alert) tl.innerHTML = "<b>MTA alert 01:10</b> · A C E suspended between 34 St–Penn Station and 59 St–Columbus Circle (fictional). Crowds surface at Penn Station, where capacity carriers sleep.";
+  if (alert) tl.innerHTML = "<b>MTA alert 01:10</b> · A C E suspended between 34 St–Penn Station and 59 St–Columbus Circle (fictional). Crowds surface at Penn Station, where capacity cells sleep.";
   const items = log.filter(l => l.t <= t).slice(-14).reverse();
   $("log").innerHTML = items.map(l => `<li><span class="t">${fmt(l.t)}</span><span class="who ${l.who}">${
     { agent: "AGENT", reflex: "REFLEX", ext: "EXTERNAL", net: "NETWORK" }[l.who]}</span>${l.text}${
@@ -561,7 +561,7 @@ let t = 0, playing = false, acc = 0, last = performance.now();
 function loop(now) {
   const dt = (now - last) / 1000; last = now;
   if (playing) { acc += dt * +$("speed").value; while (acc >= 1) { acc -= 1; t = Math.min(STEPS - 1, t + 1); if (t === STEPS - 1) playing = false; panel(t); } }
-  // Redraw only when the sim minute changed, or (8 fps) while a carrier is waking.
+  // Redraw only when the sim minute changed, or (8 fps) while a cell is waking.
   if (t !== drawnT) { drawnT = t; pulse = 0; render(t); }
   else if (dataFor(t).waking && now - lastPulse > 125) { lastPulse = now; pulse = 0.5 + 0.5 * Math.sin(now / 160); render(t); }
   requestAnimationFrame(loop);
@@ -573,7 +573,7 @@ map.on("load", () => { panel(t); requestAnimationFrame(loop); });
 const params = new URLSearchParams(location.search);
 if (params.get("t")) { t = Math.max(0, Math.min(STEPS - 1, +params.get("t"))); }
 
-// ═══ Documents: what each carrier system contributes ═══════════════════════
+// ═══ Documents: what each operator system contributes ═══════════════════════
 function frameCell(t, capId) { return frames[t].cells.find(x => x.c.cap === capId); }
 function pmWindow(t, c) {    // a 15-minute PM record (3GPP TS 28.552 counter names)
   const t0 = t - (t % 15), xs = []; for (let k = t0; k < Math.min(t0 + 15, STEPS); k++) xs.push(frameCell(k, c.cap));
@@ -640,7 +640,7 @@ function docs(t, evId) {
       note: "Next time, the agent finds this with vector search before it puts Penn Station to sleep.",
       coll: "ran_knowledge (vector-indexed)", body: t >= LESSON_T ? [
         { _id: "LESSON-2026-11-25-PENN", kind: "energy_lesson", site_id: "NYC-MTN-0412", area_type: "transit", hour: 1,
-          text: `Transit disruption at 34 St–Penn after midnight: the coverage layer peaked at ${Math.round(PENN_PEAK)}% before the capacity carrier woke. Keep one capacity carrier awake on the 8th Avenue side until 02:00.`,
+          text: `Transit disruption at 34 St–Penn after midnight: the coverage layer peaked at ${Math.round(PENN_PEAK)}% before the capacity cell woke. Keep one capacity cell awake on the 8th Avenue side until 02:00.`,
           proposed_canary: { market: "LA", site_id: "LA-DTN-0207", name: "Union Station" } } ] : [{ note: `written after the episode, at ${fmt(LESSON_T)}` }] },
   ];
 }
@@ -648,9 +648,9 @@ function docs(t, evId) {
 const HERO = [
   { id: "run", title: "Run it on Atlas", sub: "live, at this sim minute", run: true, coll: "ran_cells", code: "", callouts: [],
     note: "The query from the next tab, executed now on the seeded network in Atlas for the selected sim minute." },
-  { id: "can-sleep", title: "Can this carrier sleep?", sub: "5 sources, 1 query", coll: "ran_cells",
-    note: "The agent's safety check before every sleep decision (the first tab runs it on Atlas): one aggregation joins the inventory, the live 3GPP counters (time series), the load forecast, the coverage relation (graph) and the service promises, and returns a verdict per carrier.",
-    callouts: [["$match", "the capacity carriers in the area"], ["ran_pm_counters", "live counters: p95 load of the last 15 minutes"],
+  { id: "can-sleep", title: "Can this cell sleep?", sub: "5 sources, 1 query", coll: "ran_cells",
+    note: "The agent's safety check before every sleep decision (the first tab runs it on Atlas): one aggregation joins the inventory, the live 3GPP counters (time series), the load forecast, the coverage relation (graph) and the service promises, and returns a verdict per cell.",
+    callouts: [["$match", "the capacity cells in the area"], ["ran_pm_counters", "live counters: p95 load of the last 15 minutes"],
                ["$percentile", "computed in the database, on the time series"], ["ran_load_forecast", "the next hour's forecast"],
                ["$graphLookup", "who takes over: the coverage cell (isESCoveredBy)"], ["service_commitments", "promises that forbid sleeping"],
                ["safe_to_sleep", "one verdict, every reason visible"]],
@@ -697,7 +697,7 @@ const HERO = [
     code: `db.ran_knowledge.aggregate([
   { $vectorSearch: {
       index: "ran_knowledge_index", path: "text",
-      query: "putting capacity carriers to sleep at a transit hub after midnight; risk of sudden crowds",
+      query: "putting capacity cells to sleep at a transit hub after midnight; risk of sudden crowds",
       filter: { $and: [
         { kind: { $eq: "energy_lesson" } },
         { area_type: { $eq: "transit" } },
@@ -749,7 +749,7 @@ function openModal(title, tabs, show) {
 function selectTab(i) { document.querySelectorAll("#mTabs .tab").forEach((b, j) => b.classList.toggle("on", j === i)); }
 function openData(which, evId) {
   const ds = docs(t, evId);
-  openModal("Data model: one evening of a carrier's data, in MongoDB", ds, show);
+  openModal("Data model: one evening of an operator's data, in MongoDB", ds, show);
   function show(i) {
     selectTab(i); const d = ds[i];
     $("mMeta").innerHTML = `<span class="badge" style="border-color:${d.atlas ? "#00ED64" : "#FFC010"};color:${d.atlas ? "#00ED64" : "#FFC010"}">${d.atlas ? "FROM ATLAS" : "SIMULATED"}</span> ` +
@@ -768,10 +768,10 @@ function openHero() {
       try {
         const r = await (await fetch(`${PREFIX}/api/network/can-sleep?minute=${t}`)).json();
         const safe = r.rows.filter(x => x.safe_to_sleep).length;
-        $("mMeta").innerHTML = `<span class="badge" style="border-color:#00ED64;color:#00ED64">FROM ATLAS</span> <b>ran_cells</b> · ${r.rows.length} capacity carriers · ` +
+        $("mMeta").innerHTML = `<span class="badge" style="border-color:#00ED64;color:#00ED64">FROM ATLAS</span> <b>ran_cells</b> · ${r.rows.length} capacity cells · ` +
           `${safe} safe to sleep at ${fmt(t)} · ${r.ms} ms`;
         $("mCode").innerHTML = r.rows.map(x => hlJSON(x)).join("\n\n"); copyText = JSON.stringify(r.rows, null, 2);
-        $("mExplain").textContent = "Each result is one carrier with every reason visible: its load now (p95 of the last 15 minutes), the next hour's forecast, the coverage after offload, who takes over, and any promise that forbids sleeping.";
+        $("mExplain").textContent = "Each result is one capacity cell with every reason visible: its load now (p95 of the last 15 minutes), the next hour's forecast, the coverage after offload, who takes over, and any promise that forbids sleeping.";
       } catch (e) { $("mCode").textContent = `Could not run the query: ${e.message}`; }
       return;
     }
@@ -791,11 +791,11 @@ function openWhy() {
   <p class="lead">An energy agent may only switch off what it can prove is safe. That proof needs the inventory, the live counters,
   the forecast, the coverage relations and the business promises <b>at the same moment</b>. In MongoDB they sit in one place, in the shape
   each source system delivers them.</p>
-  <table><tr><th>Carrier data source</th><th>How it lands in Atlas</th><th>Why it matters here</th></tr>
+  <table><tr><th>Operator data source</th><th>How it lands in Atlas</th><th>Why it matters here</th></tr>
   <tr><td>Inventory (sites, radios, antennas)</td><td>Documents; GeoJSON + 2dsphere index</td><td>Every vendor's radio has different fields; no schema migration per model. Map and "which sites near Penn Station" in one query.</td></tr>
-  <tr><td>Configuration (3GPP energy-saving attributes)</td><td>Documents, kept current with change streams</td><td>The map turns grey the moment a carrier reports isEnergySaving.</td></tr>
+  <tr><td>Configuration (3GPP energy-saving attributes)</td><td>Documents, kept current with change streams</td><td>The map turns grey the moment a cell reports isEnergySaving.</td></tr>
   <tr><td>PM counters, site meters, grid prices</td><td>Time series collections</td><td>Millions of 15-minute and 1-minute readings, compressed; p95 per cell computed in the database ($percentile).</td></tr>
-  <tr><td>Coverage relations (isESCoveredBy), topology</td><td>References + $graphLookup</td><td>"Who takes over if this carrier sleeps?" without a separate graph database.</td></tr>
+  <tr><td>Coverage relations (isESCoveredBy), topology</td><td>References + $graphLookup</td><td>"Who takes over if this cell sleeps?" without a separate graph database.</td></tr>
   <tr><td>Service promises, intents, policy</td><td>Documents (TM Forum shapes)</td><td>Rules from the business side, read by the agent and the reflex from the database, never from a prompt.</td></tr>
   <tr><td>Transit alerts, events</td><td>Documents as delivered (GTFS-realtime)</td><td>External context stored next to network data, no ETL into another shape.</td></tr>
   <tr><td>Lessons from past nights</td><td>Vector Search with automatic embeddings + filters</td><td>"Have we seen this before?" by meaning, restricted to transit hubs after midnight.</td></tr>
