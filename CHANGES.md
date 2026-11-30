@@ -2,13 +2,28 @@
 
 ## 2026-11-30
 
-### "A simple, fixed safety rule" instead of "a deterministic reflex"
+### Night shift: the agent wakes cells before the crowd, and learns how far it spreads
 
-In the night shift, what wakes the sleeping capacity cells when a crowd
-arrives is now called a safety rule: a simple, fixed rule with no AI in the
-loop. "Deterministic reflex" read oddly outside engineering. The page's
-event log and evidence records, the help page, the night diagram and the
-docs use the new wording; the behaviour is unchanged.
+The night's surprise now shows what only the agent and the data layer can
+do. Waking a sleeping cell when the cell beside it fills up is built into
+the radios, and it comes late: people feel the congestion first. Now the
+MTA alert reaches the agent by change stream at 01:10; it asks which
+sleeping cells are near the station and whether it has seen a night like
+this before, finds a similar suspension at Grand Central in October by
+meaning, and wakes the capacity cells within 300 m of Penn Station before
+the crowd arrives. The radios' own wake-up stays as the safety net and
+catches the crowd where it spreads further (Herald Square, the Garment
+District). When the alert closes at 02:25 the agent puts the cells back
+to sleep and stores a lesson computed from the night: wake within 500 m
+next time, proposed to the NOC as a rule for the energy policy.
+
+- Hero queries: "Which cells does this alert touch?" ($geoNear) and "Have
+  we seen a night like this before?" ($vectorSearch over the new
+  `ran_knowledge` lessons) join "Can this cell sleep?", each with a live
+  "Run it on Atlas" tab.
+- The night diagram's events, lesson and percentages now come from the
+  page's simulation; the help page, the cell-sleep diagram and the docs
+  tell the same story.
 
 ### "Can this cell sleep?", and a clearer data-flow diagram
 

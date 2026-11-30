@@ -15,7 +15,9 @@ scenarios, each a demo on its own (first version):
 
   GET /api/network/model        night shift: sites, cells, small cells,
                                 policy, promises, intent, alert (from Atlas)
-  GET /api/network/can-sleep    its hero query, run on Atlas at a sim minute
+  GET /api/network/can-sleep    its hero queries, run on Atlas: "Can this cell sleep?" at a sim minute,
+  GET /api/network/alert-cells  "Which cells does this alert touch?" and
+  GET /api/network/lessons      "Have we seen a night like this before?"
   GET /api/fleet/model          fleet: cars, campaign, offers, backhaul,
                                 tiers, ride request, forecasts (from Atlas)
                                 plus the page's simulation parameters
@@ -118,7 +120,8 @@ async def network_model(session: str = ""):
     return JSONResponse(_json({
         "docs": docs,
         "sim": {"date": ran_network.DATE.isoformat(), "steps": ran_network.STEPS, "area": ran_network.AREA,
-                "power": ran_network.POWER, "disruption": ran_network.DISRUPTION, "grid": ran_network.GRID},
+                "power": ran_network.POWER, "disruption": ran_network.DISRUPTION, "grid": ran_network.GRID,
+                "alert_wake_m": ran_network.ALERT_WAKE_M},
     }))
 
 
@@ -133,6 +136,34 @@ async def can_sleep(minute: int = 300, session: str = ""):
     rows = await cursor.to_list(None)
     ms = (datetime.datetime.now() - t0).total_seconds() * 1000
     return JSONResponse(_json({"at": at, "ms": round(ms), "rows": rows, "pipeline": pipeline}))
+
+
+@app.get("/api/network/alert-cells")
+async def alert_cells(alert: str = "MTA-ALERT-DEMO-0001", session: str = ""):
+    """The capacity cells near a transit alert, as the agent asks when the alert arrives."""
+    doc = await app.state.db["transit_alerts"].find_one({"_id": alert})
+    if not doc:
+        return JSONResponse({"error": f"no transit alert {alert}"}, status_code=404)
+    pipeline = ran_network.alert_cells_pipeline(doc)
+    t0 = datetime.datetime.now()
+    rows = await (await app.state.db["ran_cells"].aggregate(pipeline)).to_list(None)
+    ms = (datetime.datetime.now() - t0).total_seconds() * 1000
+    return JSONResponse(_json({"alert": {k: doc[k] for k in ("_id", "header_text", "location")}, "ms": round(ms),
+                               "radius_m": ran_network.ALERT_WAKE_M, "rows": rows, "pipeline": pipeline}))
+
+
+@app.get("/api/network/lessons")
+async def lessons(session: str = ""):
+    """Past lessons similar to tonight's alert ($vectorSearch, Atlas embeds the query)."""
+    pipeline = ran_network.lessons_pipeline()
+    t0 = datetime.datetime.now()
+    try:
+        rows = await (await app.state.db["ran_knowledge"].aggregate(pipeline)).to_list(None)
+    except Exception as e:   # the index is not built yet: seed/ran_seed.py creates it
+        return JSONResponse({"error": f"vector search on ran_knowledge failed ({e}); run seed/ran_seed.py and wait "
+                                      f"for the index {ran_network.KNOWLEDGE_INDEX} to become ready"}, status_code=503)
+    ms = (datetime.datetime.now() - t0).total_seconds() * 1000
+    return JSONResponse(_json({"query": ran_network.LESSON_QUERY, "ms": round(ms), "rows": rows, "pipeline": pipeline}))
 
 
 @app.get("/api/fleet/model")
