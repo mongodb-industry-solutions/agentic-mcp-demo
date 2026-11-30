@@ -62,14 +62,14 @@ chart = f"""<svg width="{W}" height="{Hc}" viewBox="0 0 {W} {Hc}">
 {ticks}{marks}</svg>"""
 
 def ev(t, who, txt):
-    col = {"EXTERNAL": "#6EA8FE", "REFLEX": "#F5B83D", "NETWORK": "#B98CFF", "AGENT": "#00ED64"}[who]
+    col = {"EXTERNAL": "#6EA8FE", "SAFETY RULE": "#F5B83D", "NETWORK": "#B98CFF", "AGENT": "#00ED64"}[who]
     return f'<div class="ev"><div class="t">{t}</div><div class="tag" style="color:{col};border-color:{col}">{who}</div><div class="tx">{txt}</div></div>'
 events = "".join([
   ev("01:10", "EXTERNAL", "Transit alert: A C E trains suspended at Penn Station. Crowds come up to the street, where the capacity cells sleep."),
-  ev("01:14", "REFLEX", "Penn Station sector B: coverage layer at 75% for 2 minutes, so its capacity cell wakes in 60 s. No AI model in this loop."),
+  ev("01:14", "SAFETY RULE", "Penn Station sector B: coverage layer at 75% for 2 minutes, so its capacity cell wakes in 60 s. No AI model in this loop."),
   ev("01:15", "NETWORK", "Capacity cell back. The coverage layer peaked at 84%; every service promise kept."),
   ev("01:15", "AGENT", "Meanwhile a quiet capacity cell in Murray Hill still goes to sleep: the saving stops only where it has to."),
-  ev("01:37", "REFLEX", "By now 8 capacity cells and 5 small cells have woken, one by one, around Penn Station, Herald Square and the Garment District, wherever the crowd went."),
+  ev("01:37", "SAFETY RULE", "By now 8 capacity cells and 5 small cells have woken, one by one, around Penn Station, Herald Square and the Garment District, wherever the crowd went."),
   ev("02:30", "AGENT", "Crowd gone: back to sleep. Lesson stored, and proposed as a canary for a transit hub in Los Angeles. The NOC decides."),
 ])
 page = f"""<!doctype html><html><head><meta charset="utf-8">
@@ -86,7 +86,7 @@ h1{{font-size:18px;font-weight:600;margin:3px 0 1px}}
 .sub{{font-size:10px;color:#93A9B8;margin-bottom:6px}}
 .ax{{font-size:7.5px;fill:#6B8394;font-family:"Lexend Deca",sans-serif}}
 .leg{{font-size:8.5px;color:#93A9B8;margin:3px 0 8px}} .leg b{{color:#00ED64;font-weight:500}}
-.ev{{display:grid;grid-template-columns:34px 58px 1fr;gap:7px;align-items:start;margin-bottom:6px}}
+.ev{{display:grid;grid-template-columns:34px 68px 1fr;gap:7px;align-items:start;margin-bottom:6px}}
 .t{{font-size:10px;font-weight:600;color:#E6EEF2;padding-top:1px}}
 .tag{{font-size:7px;font-weight:600;letter-spacing:.06em;border:1px solid;border-radius:3px;padding:2px 0;text-align:center;margin-top:1px}}
 .tx{{font-size:10px;line-height:1.3;color:#C9D4DC}}
@@ -100,7 +100,7 @@ h1{{font-size:18px;font-weight:600;margin:3px 0 1px}}
   {chart}
   <div class="leg">29% below always-on at 01:10, still 23% below at the peak of the crowd, back to 29% after 02:30.</div>
   {events}
-  <div class="foot"><b>Who decides what:</b> the reflex wakes capacity cells from the coverage measurements alone, in minutes. The agent decides when to sleep again and what to learn. A person decides whether the lesson goes to another market.</div>
+  <div class="foot"><b>Who decides what:</b> a simple, fixed safety rule wakes capacity cells from the coverage measurements alone, in minutes. The agent decides when to sleep again and what to learn. A person decides whether the lesson goes to another market.</div>
 </div></div></body></html>"""
 open(out, "w").write(page)
 print(len(L), "lines, font", round(fs, 2))

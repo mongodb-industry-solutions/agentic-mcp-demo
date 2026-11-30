@@ -2,6 +2,14 @@
 
 ## 2026-11-30
 
+### "A simple, fixed safety rule" instead of "a deterministic reflex"
+
+In the night shift, what wakes the sleeping capacity cells when a crowd
+arrives is now called a safety rule: a simple, fixed rule with no AI in the
+loop. "Deterministic reflex" read oddly outside engineering. The page's
+event log and evidence records, the help page, the night diagram and the
+docs use the new wording; the behaviour is unchanged.
+
 ### "Can this cell sleep?", and a clearer data-flow diagram
 
 The night shift now asks "Can this cell sleep?" instead of "Can this carrier

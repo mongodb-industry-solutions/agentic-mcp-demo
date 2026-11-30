@@ -317,7 +317,7 @@ let LESSON_T = 0, PENN_PEAK = 0;   // the lesson's numbers come from the simulat
       if (s.state === "sleep") { cov = Math.min(100, 10 + 0.15 * d + POLICY.offload_factor * d + xCov); cap = 0; }
       else if (s.state === "waking") { cov = Math.min(100, 10 + 0.15 * d + POLICY.offload_factor * d + xCov); cap = 0; }
       else { cov = Math.min(100, 10 + 0.15 * d + xCov); cap = Math.min(100, d + xCap); }
-      // reflex: deterministic, per minute, no LLM in the loop
+      // the safety rule: fixed, per minute, no LLM in the loop
       if (s.state === "sleep") {
         s.over = cov > POLICY.wake_cov_gt ? s.over + 1 : 0;
         if (s.over >= POLICY.wake_intervals) {
@@ -345,7 +345,7 @@ let LESSON_T = 0, PENN_PEAK = 0;   // the lesson's numbers come from the simulat
       fr.baseW += baseCovW + baseCapW;
       sectorMin++; if (cov < 95 && cap < 95) kept++;
     }
-    // small cells: reflex wake when the macro sector they rely on fills up; power and QoS
+    // small cells: the safety rule wakes them when the macro sector they rely on fills up; power and QoS
     let smallW = 0, smallsAsleep = 0;
     for (const sc of SMALLS) {
       const s = sst.get(sc), d = smallDemand(sc, t), host = fr.cells.find(x => x.c === sc.host);
@@ -527,7 +527,7 @@ function panel(t) {
     $("kIntent").innerHTML = `<span class="${p >= 15 ? "ok" : "warn"}">${p.toFixed(1)}%</span> <small>${p >= 15 ? "on target" : "building up"}</small>`;
   }
   const ph = t < 120 ? "Evening: offices emptying, everything awake" : t < 420 ? "The tide goes out: agent sleeps idle capacity cells"
-    : t < DISRUPTION.start ? "Deep night: most capacity asleep" : t < DISRUPTION.endAt ? "Unplanned spike at Penn Station: reflex re-lift"
+    : t < DISRUPTION.start ? "Deep night: most capacity asleep" : t < DISRUPTION.endAt ? "Unplanned spike at Penn Station: the safety rule wakes cells"
     : "Back to sleep, lesson learned";
   $("phase").textContent = ph;
   const tl = $("toast"); const alert = t >= DISRUPTION.start && t < DISRUPTION.start + 25;
@@ -535,7 +535,7 @@ function panel(t) {
   if (alert) tl.innerHTML = "<b>MTA alert 01:10</b> · A C E suspended between 34 St–Penn Station and 59 St–Columbus Circle (fictional). Crowds surface at Penn Station, where capacity cells sleep.";
   const items = log.filter(l => l.t <= t).slice(-14).reverse();
   $("log").innerHTML = items.map(l => `<li><span class="t">${fmt(l.t)}</span><span class="who ${l.who}">${
-    { agent: "AGENT", reflex: "REFLEX", ext: "EXTERNAL", net: "NETWORK" }[l.who]}</span>${l.text}${
+    { agent: "AGENT", reflex: "SAFETY RULE", ext: "EXTERNAL", net: "NETWORK" }[l.who]}</span>${l.text}${
     l.id ? ` <a data-id="${l.id}">evidence</a>` : ""}</li>`).join("");
   chart(t);
 }
@@ -596,7 +596,7 @@ function docs(t, evId) {
           energySavingControl: x.state === "active" ? "toBeNotEnergySaving" : "toBeEnergySaving",
           energySavingState: x.state === "sleep" ? "isEnergySaving" : x.state === "waking" ? "isNotEnergySaving (waking)" : "isNotEnergySaving",
           isESCoveredBy: [c.cov], esNotAllowedTimePeriod: [{ start: "06:00", end: "09:30", days: "Mon-Fri" }],
-          changed_at: iso(ev.t), changed_by: ev.trigger === "reflex" ? "reflex (deterministic)" : "energy agent", action_id: ev.id } ] },
+          changed_at: iso(ev.t), changed_by: ev.trigger === "reflex" ? "safety rule (fixed, no AI)" : "energy agent", action_id: ev.id } ] },
     { id: "pm", title: "Performance counters", sub: "every 15 minutes", src: "OSS performance management, 3GPP TS 28.552 counters", refresh: "15 min",
       note: "The measurements a NOC trusts: load (PRB usage), connected users, throughput, and since 3GPP Release 17 also power and energy per radio. Numbers are for this sector right now.",
       coll: "ran_pm_counters (time series)", body: [
@@ -619,18 +619,18 @@ function docs(t, evId) {
       note: "The rules the energy agent must obey. They come from the business side, not from the network.",
       coll: "service_commitments", atlas: true, body: DOCS.service_commitments },
     { id: "transit", title: "Transit alerts", sub: "external context", src: "MTA GTFS-realtime service alerts (fictional incident)", refresh: "30 s",
-      note: "Outside events explain sudden crowds. The agent reads them; the reflex does not need them to react.",
+      note: "Outside events explain sudden crowds. The agent reads them; the safety rule does not need them to react.",
       coll: "transit_alerts", atlas: true, body: t >= DISRUPTION.start ? DOCS.transit_alerts : [{ note: "no active alert before 01:10" }] },
     { id: "intent", title: "Energy intent", sub: "what the business asked for", src: "Intent management (TM Forum TMF921 style)", refresh: "on change",
       note: "The goal in business words, with its constraints. Service promises always outrank it.",
       coll: "energy_intents", atlas: true, body: DOCS.energy_intents },
     { id: "policy", title: "Energy policy", sub: "the autonomy envelope", src: "Operator policy (the guard rails the agent cannot change)", refresh: "on change",
-      note: "Thresholds written by people. The agent and the reflex both read them from the database, never from a prompt.",
+      note: "Thresholds written by people. The agent and the safety rule both read them from the database, never from a prompt.",
       coll: "energy_policy", atlas: true, body: DOCS.energy_policy },
-    { id: "evidence", title: "Evidence record", sub: "one per action", src: "Written by the agent and the reflex for every action", refresh: "per action",
+    { id: "evidence", title: "Evidence record", sub: "one per action", src: "Written by the agent and the safety rule for every action", refresh: "per action",
       note: "The audit trail: what was decided, on which data, under which rule, and what happened after.",
       coll: "energy_actions", body: [
-        { _id: ev.id, intent_id: "EI-NYC-001", kind: ev.kind, by: ev.trigger === "reflex" ? "reflex (deterministic)" : "energy agent",
+        { _id: ev.id, intent_id: "EI-NYC-001", kind: ev.kind, by: ev.trigger === "reflex" ? "safety rule (fixed, no AI)" : "energy agent",
           at: iso(ev.t), site_id: ev.site.id, cells: ev.secs.map(k => `${ev.site.id}-N77-${k}`),
           inputs: ev.kind === "sleep" ? { forecast_load_next_hour_pct: Math.round(ev.fc), coverage_after_offload_pct: Math.round(ev.cov), source_collections: ["ran_pm_counters", "ran_load_forecast", "service_commitments"] }
                                       : { coverage_load_pct: Math.round(ev.cov), minutes_over_threshold: POLICY.wake_intervals, source_collections: ["ran_pm_counters"] },
@@ -796,7 +796,7 @@ function openWhy() {
   <tr><td>Configuration (3GPP energy-saving attributes)</td><td>Documents, kept current with change streams</td><td>The map turns grey the moment a cell reports isEnergySaving.</td></tr>
   <tr><td>PM counters, site meters, grid prices</td><td>Time series collections</td><td>Millions of 15-minute and 1-minute readings, compressed; p95 per cell computed in the database ($percentile).</td></tr>
   <tr><td>Coverage relations (isESCoveredBy), topology</td><td>References + $graphLookup</td><td>"Who takes over if this cell sleeps?" without a separate graph database.</td></tr>
-  <tr><td>Service promises, intents, policy</td><td>Documents (TM Forum shapes)</td><td>Rules from the business side, read by the agent and the reflex from the database, never from a prompt.</td></tr>
+  <tr><td>Service promises, intents, policy</td><td>Documents (TM Forum shapes)</td><td>Rules from the business side, read by the agent and the safety rule from the database, never from a prompt.</td></tr>
   <tr><td>Transit alerts, events</td><td>Documents as delivered (GTFS-realtime)</td><td>External context stored next to network data, no ETL into another shape.</td></tr>
   <tr><td>Lessons from past nights</td><td>Vector Search with automatic embeddings + filters</td><td>"Have we seen this before?" by meaning, restricted to transit hubs after midnight.</td></tr>
   <tr><td>Agents, memory, approvals, traces</td><td>Atlas Agent Engine on the same data</td><td>The decision and its evidence record live where the data lives.</td></tr></table>
