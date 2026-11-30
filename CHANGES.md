@@ -24,6 +24,11 @@ next time, proposed to the NOC as a rule for the energy policy.
 - The night diagram's events, lesson and percentages now come from the
   page's simulation; the help page, the cell-sleep diagram and the docs
   tell the same story.
+- Honest labels: the decisions log, the evidence and lesson popups and the
+  help page say that the energy agent's decisions are replayed in the
+  page, while its three questions run live on Atlas. "Why MongoDB" lists
+  Agent Engine for the agent's traces, memory and approvals as the next
+  version (`ENERGY_AGENT_PLAN.md`).
 
 ### "Can this cell sleep?", and a clearer data-flow diagram
 

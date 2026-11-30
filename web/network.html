@@ -67,6 +67,8 @@
   .intent { background: rgba(0,237,100,.06); border: 1px solid rgba(0,237,100,.35); border-radius: 8px; padding: 8px 10px; }
   .intent b { color: var(--green); }
   #log { list-style: none; margin: 0; padding: 0; }
+  .replay { color: var(--mute); font-size: 11.5px; margin: -2px 0 6px; }
+  h3 .tag { text-transform: none; letter-spacing: 0; font-weight: 400; }
   #log li { border-bottom: 1px solid var(--line); padding: 6px 0; font-size: 12px; }
   #log li .t { font-family: var(--mono); color: var(--mute); margin-right: 6px; }
   #log li .who { font: 700 10px var(--mono); padding: 2px 5px; border-radius: 4px; margin-right: 5px; }
@@ -162,7 +164,9 @@
     </div>
     <h3>Power tonight vs. always-on</h3>
     <svg id="chart" viewBox="0 0 360 130" preserveAspectRatio="none"></svg>
-    <h3>Decisions</h3>
+    <h3>Decisions <span class="tag">· replayed in this page</span></h3>
+    <div class="replay">The energy agent's decisions are replayed here from the energy policy and the transit alert.
+      The three questions it asks run live on Atlas: <b>⚡ Hero queries</b>.</div>
     <ul id="log"></ul>
   </aside>
 
@@ -672,7 +676,7 @@ function docs(t, evId) {
     { id: "policy", title: "Energy policy", sub: "the autonomy envelope", src: "Operator policy (the guard rails the agent cannot change)", refresh: "on change",
       note: "Thresholds written by people. The agent reads them from the database, never from a prompt; wake_if is also set in the radios, as the safety net.",
       coll: "energy_policy", atlas: true, body: DOCS.energy_policy },
-    { id: "evidence", title: "Evidence record", sub: "one per action", src: "Written for every action: by the agent, or from the network's report when the radios woke a cell themselves", refresh: "per action",
+    { id: "evidence", title: "Evidence record", sub: "one per action", src: "Written for every action: by the agent, or from the network's report when the radios woke a cell themselves (replayed in this page)", refresh: "per action",
       note: "The audit trail: what was decided, on which data, under which rule, and what happened after.",
       coll: "energy_actions", body: [
         { _id: ev.id, intent_id: "EI-NYC-001", kind: ev.kind, by: { agent: "energy agent", alert: "energy agent", radio: "the radios' own wake-up (no AI)" }[ev.trigger || "agent"],
@@ -683,7 +687,7 @@ function docs(t, evId) {
           checks: ev.kind === "sleep" ? [{ check: "service promises", ok: true }, { check: "coverage after offload", ok: true }, { check: "max asleep share", ok: true }]
                                       : [{ check: "waking is always allowed", ok: true }],
           outcome: ev.kind === "sleep" ? { kw_saved: +ev.kw.toFixed(2) } : ev.trigger === "alert" ? { back_before_the_crowd: true, wake_time_s: 60 } : { qos_kept: true, wake_time_s: 60 } } ] },
-    { id: "lesson", title: "Learned lessons", sub: "searchable by meaning", src: "Written by the agent after each episode", refresh: "per episode",
+    { id: "lesson", title: "Learned lessons", sub: "searchable by meaning", src: "Written by the agent after each episode (tonight's is replayed in this page; earlier nights' lessons are in Atlas)", refresh: "per episode",
       note: "Tonight's lesson, written when the alert closed. The next time a transit alert arrives, the agent finds it by meaning (Hero queries → \"Have we seen a night like this before?\"), as it found Grand Central tonight. Whether the proposal becomes a standing rule is the NOC's decision.",
       coll: "ran_knowledge (vector-indexed)", body: t >= LESSON_T ? [LESSON] : [{ note: `written after the episode, at ${fmt(LESSON_T)}` }] },
   ];
@@ -883,7 +887,7 @@ function openWhy() {
   <tr><td>Service promises, intents, policy</td><td>Documents (TM Forum shapes)</td><td>Rules from the business side, read by the agent from the database, never from a prompt.</td></tr>
   <tr><td>Transit alerts, events</td><td>Documents as delivered (GTFS-realtime), watched by a change stream</td><td>External context next to network data: a new alert reaches the agent at once, before the crowd reaches the street.</td></tr>
   <tr><td>Lessons from past nights</td><td>Vector Search with automatic embeddings + filters</td><td>"Have we seen a night like this before?" by meaning, restricted to transit hubs after midnight.</td></tr>
-  <tr><td>Agents, memory, approvals, traces</td><td>Atlas Agent Engine on the same data</td><td>The decision and its evidence record live where the data lives.</td></tr></table>
+  <tr><td>Agents, memory, approvals, traces</td><td>Atlas Agent Engine on the same data (next version)</td><td>In this version the energy agent is replayed in the page. On Agent Engine, as in the IBN demo, its traces, memory and NOC approvals are documents next to this data.</td></tr></table>
   <div class="alt"><b>The usual alternative</b>: an inventory database, a time series store for counters, a graph store for topology, a vector store
   for lessons, a stream bus for live updates and a separate store for the agent's memory, glued by pipelines. Every glue point is a delay and
   a place where the agent's proof can go stale. Autonomy projects stall exactly there.</div></div>`;
