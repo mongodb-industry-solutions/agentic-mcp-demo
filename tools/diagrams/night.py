@@ -32,7 +32,7 @@ add(1, key("_id") + s("LESSON-2026-11-25-PENN") + ", " + key("kind") + s("energy
 add(1, key("site_id") + s("NYC-MTN-0412") + ", " + key("area_type") + s("transit") + ", " + key("hour") + n(1) + ",")
 add(1, key("text") + s("Transit disruption at 34 St–Penn after midnight:"))
 add(1, " " * len("text: ") + "+ " + s(" the coverage layer peaked at 84% before the"))
-add(1, " " * len("text: ") + "+ " + s(" capacity carrier woke. Keep one capacity carrier"))
+add(1, " " * len("text: ") + "+ " + s(" capacity cell woke. Keep one capacity cell"))
 add(1, " " * len("text: ") + "+ " + s(" awake on the 8th Avenue side until 02:00."))
 add(1, '<span class="cm">// searchable by meaning: Atlas embeds the text</span>')
 add(1, key("proposed_canary") + "{ " + key("market") + s("LA") + ", " + key("name") + s("Union Station") + " }")
@@ -65,11 +65,11 @@ def ev(t, who, txt):
     col = {"EXTERNAL": "#6EA8FE", "REFLEX": "#F5B83D", "NETWORK": "#B98CFF", "AGENT": "#00ED64"}[who]
     return f'<div class="ev"><div class="t">{t}</div><div class="tag" style="color:{col};border-color:{col}">{who}</div><div class="tx">{txt}</div></div>'
 events = "".join([
-  ev("01:10", "EXTERNAL", "Transit alert: A C E trains suspended at Penn Station. Crowds come up to the street, where the capacity carriers sleep."),
-  ev("01:14", "REFLEX", "Penn Station sector B: coverage layer at 75% for 2 minutes, so its capacity carrier wakes in 60 s. No AI model in this loop."),
-  ev("01:15", "NETWORK", "Carrier back. The coverage layer peaked at 84%; every service promise kept."),
-  ev("01:15", "AGENT", "Meanwhile a quiet carrier in Murray Hill still goes to sleep: the saving stops only where it has to."),
-  ev("01:37", "REFLEX", "By now 8 carriers and 5 small cells have woken, one by one, around Penn Station, Herald Square and the Garment District, wherever the crowd went."),
+  ev("01:10", "EXTERNAL", "Transit alert: A C E trains suspended at Penn Station. Crowds come up to the street, where the capacity cells sleep."),
+  ev("01:14", "REFLEX", "Penn Station sector B: coverage layer at 75% for 2 minutes, so its capacity cell wakes in 60 s. No AI model in this loop."),
+  ev("01:15", "NETWORK", "Capacity cell back. The coverage layer peaked at 84%; every service promise kept."),
+  ev("01:15", "AGENT", "Meanwhile a quiet capacity cell in Murray Hill still goes to sleep: the saving stops only where it has to."),
+  ev("01:37", "REFLEX", "By now 8 capacity cells and 5 small cells have woken, one by one, around Penn Station, Herald Square and the Garment District, wherever the crowd went."),
   ev("02:30", "AGENT", "Crowd gone: back to sleep. Lesson stored, and proposed as a canary for a transit hub in Los Angeles. The NOC decides."),
 ])
 page = f"""<!doctype html><html><head><meta charset="utf-8">
@@ -100,7 +100,7 @@ h1{{font-size:18px;font-weight:600;margin:3px 0 1px}}
   {chart}
   <div class="leg">29% below always-on at 01:10, still 23% below at the peak of the crowd, back to 29% after 02:30.</div>
   {events}
-  <div class="foot"><b>Who decides what:</b> the reflex wakes carriers from the coverage measurements alone, in minutes. The agent decides when to sleep again and what to learn. A person decides whether the lesson goes to another market.</div>
+  <div class="foot"><b>Who decides what:</b> the reflex wakes capacity cells from the coverage measurements alone, in minutes. The agent decides when to sleep again and what to learn. A person decides whether the lesson goes to another market.</div>
 </div></div></body></html>"""
 open(out, "w").write(page)
 print(len(L), "lines, font", round(fs, 2))

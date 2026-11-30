@@ -289,14 +289,14 @@
   <p>
     The <b>🌙 Night shift</b> button in the banner opens a map of the Midtown
     Manhattan radio network, scenario <i>Night shift</i>. As offices empty, the network
-    puts idle 5G capacity carriers to sleep; the coverage layer always stays on.
+    puts idle 5G capacity cells to sleep (engineers call them capacity carriers); the coverage cell on the same sector always stays on.
     No shell prompts: press <b>▶ Play</b> and narrate. The map is drawn from the
     network's documents in Atlas; the night is simulated in the page.
   </p>
-  <figure class="dia"><a href="help/img/green-carrier-sleep-query.png" target="_blank" title="Open full size"><img src="help/img/green-carrier-sleep-query.png" alt="The carrier and the energy policy beside the query Can this carrier sleep?" loading="lazy"></a>
-    <figcaption>Before the agent puts a carrier to sleep it asks Atlas one question: the carrier and the rules on the left, the live answer for 01:30 on the right.</figcaption></figure>
+  <figure class="dia"><a href="help/img/green-cell-sleep-query.png" target="_blank" title="Open full size"><img src="help/img/green-cell-sleep-query.png" alt="A capacity cell and the energy policy beside the query Can this cell sleep?" loading="lazy"></a>
+    <figcaption>Before the agent puts a capacity cell to sleep it asks Atlas one question: the cell and the rules on the left, the live answer for 01:30 on the right.</figcaption></figure>
   <figure class="dia"><a href="help/img/green-night-incident.png" target="_blank" title="Open full size"><img src="help/img/green-night-incident.png" alt="The transit alert and the stored lesson beside the night's timeline and power curve" loading="lazy"></a>
-    <figcaption>The night's surprise: an outside alert, a deterministic reflex that wakes carriers where the crowd goes, the agent back to sleep at 02:30 and the lesson it stores.</figcaption></figure>
+    <figcaption>The night's surprise: an outside alert, a deterministic reflex that wakes capacity cells where the crowd goes, the agent back to sleep at 02:30 and the lesson it stores.</figcaption></figure>
   <div class="flow" style="border-left-color:#00ED64">
     <div class="flow-title" style="color:#00ED64">Night shift: sleep → unplanned spike → reflex → resume → lesson</div>
     <div class="flow-sub">Page: /night · same session token as the shell</div>
@@ -305,7 +305,7 @@
       <div class="step-n">1</div>
       <div class="step-body">
         <p style="margin:0"><b>18:00 to 01:00, the tide goes out</b></p>
-        <p class="why">Offices empty; the agent's 15-minute check puts idle capacity carriers and small cells to sleep. Power falls against the always-on line; every service promise holds (the hospital slice never sleeps).</p>
+        <p class="why">Offices empty; the agent's 15-minute check puts idle capacity cells and small cells to sleep. Power falls against the always-on line; every service promise holds (the hospital slice never sleeps).</p>
       </div>
     </div>
 
@@ -313,7 +313,7 @@
       <div class="step-n">2</div>
       <div class="step-body">
         <p style="margin:0"><b>01:10, the train</b></p>
-        <p class="why">A subway disruption sends crowds up at Penn Station, where carriers sleep. Within minutes the deterministic reflex wakes them, one sector at a time: the energy saving stops right away where it has to.</p>
+        <p class="why">A subway disruption sends crowds up at Penn Station, where capacity cells sleep. Within minutes the deterministic reflex wakes them, one sector at a time: the energy saving stops right away where it has to.</p>
       </div>
     </div>
 
@@ -329,7 +329,7 @@
       <div class="step-n">4</div>
       <div class="step-body">
         <p style="margin:0"><b>Hero queries → Run it on Atlas</b></p>
-        <p class="why">"Can this carrier sleep?" runs live on Atlas for the current minute: inventory, p95 of the 3GPP counters, the forecast, the coverage relation ($graphLookup) and the service promises in one aggregation. At 01:30 Penn Station shows 85% measured load against a 10% forecast: not safe.</p>
+        <p class="why">"Can this cell sleep?" runs live on Atlas for the current minute: inventory, p95 of the 3GPP counters, the forecast, the coverage relation ($graphLookup) and the service promises in one aggregation. At 01:30 Penn Station shows 85% measured load against a 10% forecast: not safe.</p>
       </div>
     </div>
   </div>

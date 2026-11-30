@@ -1,4 +1,4 @@
-"""A capacity carrier and the energy policy beside the query "Can this carrier sleep?".
+"""A capacity cell and the energy policy beside the query "Can this cell sleep?".
 
 Part of tools/diagrams (render.py draws every diagram into web/help_img/)."""
 import html, sys
@@ -19,7 +19,7 @@ add = lambda i, h, c="": L.append((i, h, c))
 docs = fn.documents() if hasattr(fn, "documents") else fn.model()
 c = next(x for x in docs["ran_cells"] if x["_id"] == "NYC-MTN-0412-N77-B")
 pol = docs["energy_policy"][0]
-add(0, '<span class="cm">// the carrier · ran_cells</span>')
+add(0, '<span class="cm">// the capacity cell · ran_cells</span>')
 add(0, "{")
 add(1, key("_id") + s(c["_id"]) + ",")
 add(1, key("site_id") + s(c["site_id"]) + ", " + key("sector") + s(c["sector"]) + ",")
@@ -81,19 +81,19 @@ tr.pick td{{background:rgba(245,184,61,.13)}} tr.win td{{background:rgba(0,237,1
 <div class="json">{code}</div>
 <div class="right">
   <div class="eyebrow">ONE QUERY ON MONGODB ATLAS</div>
-  <h1>Can this carrier sleep?</h1>
-  <div class="sub">Asked for every 5G capacity carrier before the agent puts it to sleep. The carrier and the rules on the left are the input.</div>
+  <h1>Can this cell sleep?</h1>
+  <div class="sub">Asked for every 5G capacity cell before the agent puts it to sleep; the coverage cell beside it always stays on. The cell and the rules on the left are the input.</div>
   <div class="step"><div class="num" style="background:#00ED64">1</div><div><div class="st">Measure how busy it is right now</div><div class="sd">from the live performance counters of the last 15 minutes</div></div></div>
   <div class="step"><div class="num" style="background:#6EA8FE">2</div><div><div class="st">Read the expected load for the next hour</div><div class="sd">from the operator's load forecast, stored in Atlas next to the counters</div></div></div>
   <div class="step"><div class="num" style="background:#B98CFF">3</div><div><div class="st">Find the cell that takes over its users</div><div class="sd">the coverage cell behind it must stay under 55% with them</div></div></div>
   <div class="step"><div class="num" style="background:#F5B83D">4</div><div><div class="st">Check every promise that covers it</div><div class="sd">a hospital slice or another commitment means: never</div></div></div>
   <table>
-    <tr><th>Carrier at 01:30</th><th>Now</th><th>Next hour</th><th>Can it sleep?</th></tr>
+    <tr><th>Capacity cell at 01:30</th><th>Now</th><th>Next hour</th><th>Can it sleep?</th></tr>
     <tr><td>Penn Station · B</td><td class="bad">85%</td><td>10%</td><td class="bad">no: a crowd, now</td></tr>
     <tr><td>Grand Central · A</td><td>9%</td><td>9%</td><td class="bad">no: hospital slice</td></tr>
     <tr class="win"><td>Chelsea · A</td><td>10%</td><td class="ok">12%</td><td class="ok">yes</td></tr>
   </table>
-  <div class="verdict"><b>Measured beats forecast:</b> the forecast says Penn Station is quiet, the counters say a subway disruption just sent a crowd up to the street. Atlas returns 37 of 59 carriers as safe to sleep, and Penn Station is not one of them.</div>
+  <div class="verdict"><b>Measured beats forecast:</b> the forecast says Penn Station is quiet, the counters say a subway disruption just sent a crowd up to the street. Atlas returns 37 of 59 capacity cells as safe to sleep, and Penn Station is not one of them.</div>
   <div class="foot"><b>In MongoDB terms:</b> $lookup into the time series ($percentile) · $lookup the forecast · $graphLookup over isESCoveredBy · $lookup the service commitments. Inventory, live counters, forecast and promises meet in one query, with no copy in a second system.</div>
 </div></div></div></body></html>"""
 open(out, "w").write(page)
