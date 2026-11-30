@@ -1,5 +1,20 @@
 # CHANGES.md
 
+## 2026-11-30
+
+### "Can this cell sleep?", and a clearer data-flow diagram
+
+The night shift now asks "Can this cell sleep?" instead of "Can this carrier
+sleep?". To most readers a carrier is the operator; what sleeps at night is
+the 5G capacity cell on a sector, while the coverage cell beside it stays
+on. The page, the help page and both green diagrams use "capacity cell"
+(engineers call it a capacity carrier) and "operator" for the company.
+
+The help page's data-flow diagram for the robotaxi scenarios is rewritten
+for readers new to the demo: the same structure, with plain-language
+labels instead of collection names and the two queries named as the
+questions they answer.
+
 ## 2026-11-28
 
 ### OTA downloads: revised offers arrive by change stream, live on Atlas

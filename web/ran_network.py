@@ -8,7 +8,7 @@ The Midtown Manhattan radio network of the "night shift" scenario (Green
 Autonomous Networks, first version).
 
 One definition, two users: seed/ran_seed.py writes it to MongoDB as the
-documents a carrier's systems would hold (inventory, 3GPP PM counters,
+documents an operator's systems would hold (inventory, 3GPP PM counters,
 forecasts, service promises, energy policy and intent, grid and transit
 signals), and the DTW dashboard's /network page draws its map from those
 documents and simulates the night in the browser.
@@ -191,7 +191,7 @@ def documents() -> dict[str, list[dict]]:
                          "starts_at": iso(0), "hourly_load_pct": hourly, "unit": "PRB %, capacity layer",
                          "model": "seasonal profile by area type (planned events included, incidents not)",
                          "generated_at": datetime.datetime(2026, 11, 24, 12, 0, tzinfo=NY)})
-        # 15-minute PM counters (3GPP TS 28.552): what the carrier carries when awake
+        # 15-minute PM counters (3GPP TS 28.552): what the capacity cell carries when awake
         for q in range(0, STEPS, 15):
             load = min(100.0, _curve(lp["area_type"], q + 7.5) * lp["load_factor"] + _surge(c.get("surge_pct", 0), q + 7))
             pm.append({"ts": iso(q), "meta": {"cell_id": c["_id"], "site_id": c["site_id"], "granularity": "PT15M"},
@@ -234,7 +234,7 @@ TIMESERIES = {"ran_pm_counters": "minutes", "grid_signals": "hours"}
 # ─── The hero query ──────────────────────────────────────────────────────────
 
 def can_sleep_pipeline(at: datetime.datetime) -> list[dict]:
-    """'Can this carrier sleep?': inventory, live PM counters (p95 of the
+    """'Can this cell sleep?' (a 5G capacity cell, a 'capacity carrier' in vendor terms): inventory, live PM counters (p95 of the
     last 15 minutes), the forecast, the coverage relation and the service
     promises, joined in one aggregation over ran_cells."""
     hour = max(0, min(9, int((at - START).total_seconds() // 3600)))
