@@ -2,7 +2,7 @@
 <html><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@400;500;600&display=swap" rel="stylesheet">
 <!-- Trials against live networks: how much radio energy each approach saves, for the green networking blog, one linear axis (percent).
-     Palette: blue, aqua, orange (dark steps), validated on #0D1B26 with the dataviz validator (all pairs pass). -->
+     Palette: aqua for what is possible, blue for live AI, slate for timers; each group is also labelled by name. -->
 <style>
   html, body { margin: 0; width: 960px; height: 540px; overflow: hidden; background: #0D1B26; }
   text { font-family: "Lexend Deca", "Helvetica Neue", Arial, sans-serif; }
@@ -21,21 +21,21 @@
 <body>
 <svg id="c" width="960" height="540" viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg"></svg>
 <script>
-const BLUE = "#338ced", AQUA = "#00a888", ORANGE = "#e76624", GRID = "#1E3446", BASE = "#3A5266";
+const BLUE = "#338ced", AQUA = "#00a888", SLATE = "#8FA3B2", GRID = "#1E3446", BASE = "#3A5266";
 const X0 = 290, X1 = 800, MAX = 40, x = (v) => X0 + (X1 - X0) * v / MAX;
 const BAR = 16, ROW = 30;
 // [group, colour, subtitle, rows: [source, low, high (null = single value), value label, note]]
 const GROUPS = [
-  ["Trials and potential", ORANGE, "selected sites, vendor and GSMA figures", [
-    ["Ericsson, with Vodafone UK", null, 33, "up to 33%", "5G radio units, daily, London trial sites"],
-    ["GSMA", null, 30, "up to 30%", "the potential of AI, today's consumption"],
-    ["Ericsson, at stc", 15, null, "15%", "LTE radio units, one feature (Micro Sleep Tx)"]]],
-  ["Live networks, AI-based", AQUA, "what operators get today", [
-    ["GSMA", 10, 20, "10% to 20%", "live deployments, share of RAN power"],
-    ["Samsung, with Verizon", 15, null, "15%", "field tests, average"],
-    ["Huawei", 10, null, "10%", "network level, its own figure"],
-    ["Ericsson, at Swisscom", 6, null, "about 6%", "whole RAN, 2025; 0.4% of it from machine learning"]]],
-  ["Live networks, timers", BLUE, "sleep on a fixed schedule", [
+  ["Trials, vendor figures and potential", AQUA, "what the technology can do", [
+    ["Ericsson, with Vodafone UK", null, 33, "up to 33%", "5G radio units, daily power, London trial sites"],
+    ["GSMA", null, 30, "up to 30%", "the potential of AI, today's network energy"],
+    ["Ericsson, at stc", 15, null, "15%", "LTE remote radio units, one feature (Micro Sleep Tx)"],
+    ["Samsung, with Verizon", 15, null, "15%", "field tests in a live network, average"],
+    ["Huawei", 10, null, "10%", "network level, its own figure"]]],
+  ["Live networks, AI-based", BLUE, "what operators get today", [
+    ["GSMA", 10, 20, "10% to 20%", "live deployments, share of total RAN power"],
+    ["Ericsson, at Swisscom", 6, null, "about 6%", "whole RAN, live network, 2025; 0.4% of it from ML"]]],
+  ["Live networks, timers", SLATE, "sleep on a fixed schedule", [
     ["GSMA", 5, 10, "5% to 10%", "timer-based shutdowns, typical"]]],
 ];
 Promise.all(['400 12px "Lexend Deca"', '500 12px "Lexend Deca"', '600 12px "Lexend Deca"'].map(f => document.fonts.load(f))).then(draw);   // measure text only once the font is in
@@ -52,10 +52,10 @@ el("text", { x: 24, y: 60, class: "t2" }, "Share of radio energy saved, one scal
 // legend (three groups)
 let lx = 24;
 for (const [g, c] of GROUPS) { el("rect", { x: lx, y: 76, width: 10, height: 10, rx: 2, fill: c }); const t = el("text", { x: lx + 15, y: 85, class: "leg" }, g); lx += 15 + t.getComputedTextLength() + 22; }
-el("rect", { x: 24, y: 94, width: 14, height: 10, fill: "#8FA3B2" }); el("rect", { x: 40, y: 94, width: 22, height: 10, rx: 2, fill: "#8FA3B2", "fill-opacity": 0.38 });
+el("rect", { x: 24, y: 94, width: 14, height: 10, fill: "#8FA3B2" }); el("rect", { x: 40, y: 94, width: 22, height: 10, rx: 2, fill: "#8FA3B2", "fill-opacity": 0.55 });
 const rk = el("text", { x: 68, y: 103, class: "leg" }, "A range: solid to the low end, lighter to the high end");
 const ux = 68 + rk.getComputedTextLength() + 24;
-el("rect", { x: ux, y: 94, width: 36, height: 10, rx: 2, fill: "#8FA3B2", "fill-opacity": 0.38 });
+el("rect", { x: ux, y: 94, width: 36, height: 10, rx: 2, fill: "#8FA3B2", "fill-opacity": 0.55 });
 el("text", { x: ux + 44, y: 103, class: "leg" }, "Lighter bar alone: an upper bound (\u201cup to\u201d)");
 // grid behind the bars, broken by the group headings
 const gridLayer = el("g", {}), yTop = 118, bands = [];
@@ -68,8 +68,8 @@ for (const [g, c, sub, rows] of GROUPS) {
     el("text", { x: 36, y: y + 7, class: "src" }, src);
     el("text", { x: 36, y: y + 21, class: "scope" }, note);
     let end;
-    if (lo == null) { bar(X0, x(hi), y, c, 0.38); end = x(hi); }
-    else { bar(X0, x(lo), y, c, 1); end = x(lo); if (hi != null) { bar(x(lo) + 2, x(hi), y, c, 0.38); end = x(hi); } }
+    if (lo == null) { bar(X0, x(hi), y, c, 0.55); end = x(hi); }
+    else { bar(X0, x(lo), y, c, 1); end = x(lo); if (hi != null) { bar(x(lo) + 2, x(hi), y, c, 0.55); end = x(hi); } }
     el("text", { x: end + 8, y: y + 13, class: "val" }, lab);
     y += ROW;
   }
