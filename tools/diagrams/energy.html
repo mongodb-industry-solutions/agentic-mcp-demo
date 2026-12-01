@@ -1,7 +1,7 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@400;500;600&display=swap" rel="stylesheet">
-<!-- How much radio energy each approach saves, for the green networking blog, one linear axis (percent).
+<!-- Trials against live networks: how much radio energy each approach saves, for the green networking blog, one linear axis (percent).
      Palette: blue, aqua, orange (dark steps), validated on #0D1B26 with the dataviz validator (all pairs pass). -->
 <style>
   html, body { margin: 0; width: 960px; height: 540px; overflow: hidden; background: #0D1B26; }
@@ -26,16 +26,17 @@ const X0 = 290, X1 = 800, MAX = 40, x = (v) => X0 + (X1 - X0) * v / MAX;
 const BAR = 16, ROW = 30;
 // [group, colour, subtitle, rows: [source, low, high (null = single value), value label, note]]
 const GROUPS = [
-  ["Timers: sleep on a fixed schedule", BLUE, "today's common setting", [
-    ["GSMA", 5, 10, "5% to 10%", "timer-based shutdowns, typical"]]],
-  ["AI-based energy management", AQUA, "in live networks", [
+  ["Trials and potential", ORANGE, "selected sites, vendor and GSMA figures", [
+    ["Ericsson, with Vodafone UK", null, 33, "up to 33%", "5G radio units, daily, London trial sites"],
+    ["GSMA", null, 30, "up to 30%", "the potential of AI, today's consumption"],
+    ["Ericsson, at stc", 15, null, "15%", "LTE radio units, one feature (Micro Sleep Tx)"]]],
+  ["Live networks, AI-based", AQUA, "what operators get today", [
     ["GSMA", 10, 20, "10% to 20%", "live deployments, share of RAN power"],
     ["Samsung, with Verizon", 15, null, "15%", "field tests, average"],
     ["Huawei", 10, null, "10%", "network level, its own figure"],
-    ["GSMA", null, 30, "up to 30%", "the potential of AI, today's consumption"]]],
-  ["Trials at selected sites", ORANGE, "vendor and operator figures", [
-    ["Ericsson, with Vodafone UK", null, 33, "up to 33%", "5G radio units, daily, London trial sites"],
-    ["Ericsson, at stc", 15, null, "15%", "LTE radio units, one feature (Micro Sleep Tx)"]]],
+    ["Ericsson, at Swisscom", 6, null, "about 6%", "whole RAN, 2025; 0.4% of it from machine learning"]]],
+  ["Live networks, timers", BLUE, "sleep on a fixed schedule", [
+    ["GSMA", 5, 10, "5% to 10%", "timer-based shutdowns, typical"]]],
 ];
 Promise.all(['400 12px "Lexend Deca"', '500 12px "Lexend Deca"', '600 12px "Lexend Deca"'].map(f => document.fonts.load(f))).then(draw);   // measure text only once the font is in
 function draw() {
@@ -46,8 +47,8 @@ const bar = (x0, x1, y, fill, op) => {
   const w = Math.max(2, x1 - x0), r = Math.min(4, w / 2);
   el("path", { d: `M${x0},${y} H${x0 + w - r} Q${x0 + w},${y} ${x0 + w},${y + r} V${y + BAR - r} Q${x0 + w},${y + BAR} ${x0 + w - r},${y + BAR} H${x0} Z`, fill, "fill-opacity": op });
 };
-el("text", { x: 24, y: 40, class: "t1" }, "AI-based energy management saves up to twice as much as timers");
-el("text", { x: 24, y: 60, class: "t2" }, "Share of radio energy saved, one scale. Energy is 15% to 30% of network operating costs, and 76% of it is used in the radio network.");
+el("text", { x: 24, y: 40, class: "t1" }, "Trials save up to 33%; live networks get 5% to 20%");
+el("text", { x: 24, y: 60, class: "t2" }, "Share of radio energy saved, one scale. The gap between what trials reach and what live networks get is the room an operator could still use.");
 // legend (three groups)
 let lx = 24;
 for (const [g, c] of GROUPS) { el("rect", { x: lx, y: 76, width: 10, height: 10, rx: 2, fill: c }); const t = el("text", { x: lx + 15, y: 85, class: "leg" }, g); lx += 15 + t.getComputedTextLength() + 22; }
@@ -81,8 +82,8 @@ for (const v of [0, 10, 20, 30, 40]) {
   el("text", { x: x(v), y: yBot + 16, class: "tick", "text-anchor": "middle" }, v ? `${v}%` : "0");
 }
 svg.insertBefore(gridLayer, svg.firstChild);
-el("text", { x: 24, y: 504, class: "foot" }, "Sources: GSMA, Energy Implications of AI for Mobile Operators (2026); GSMA Intelligence (2024); Samsung (February 2025); Huawei on gsma.com (2025);");
-el("text", { x: 24, y: 518, class: "foot" }, "Vodafone UK (March 2025); Ericsson (February 2023). Vendor and trial figures are their own claims; scopes differ (single feature, radio unit, whole RAN).");
+el("text", { x: 24, y: 504, class: "foot" }, "Sources: GSMA, Energy Implications of AI for Mobile Operators (2026); Samsung (February 2025); Huawei on gsma.com (2025);");
+el("text", { x: 24, y: 518, class: "foot" }, "Vodafone UK (March 2025); Ericsson (February 2023; 2026, Swisscom). Vendor and trial figures are their own claims; scopes differ (single feature, radio unit, whole RAN).");
 }
 </script>
 </body></html>
