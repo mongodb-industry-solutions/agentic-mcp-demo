@@ -1,5 +1,15 @@
 # CHANGES.md
 
+## 2026-12-01
+
+### Network map: carrier-agnostic
+
+The network map's three scenarios no longer name an operator, so the demo
+can be shown to any carrier. The header says "MongoDB Atlas" instead of a
+co-brand, the robotaxi page's network agent is "NETWORK AGENT", the tier
+KPI reads "what the operator bills", and the code's comments say the sites
+are no operator's real network. The seeded data never named one.
+
 ## 2026-11-30
 
 ### Night shift: the agent wakes cells before the crowd, and learns how far it spreads

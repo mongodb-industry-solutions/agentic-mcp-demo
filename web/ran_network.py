@@ -14,7 +14,7 @@ signals), and the DTW dashboard's /network page draws its map from those
 documents and simulates the night in the browser.
 
 Every value is synthetic. Sites sit near real landmarks but are not
-Verizon's network. Field names follow 3GPP (NRM energy-saving attributes,
+any operator's real network. Field names follow 3GPP (NRM energy-saving attributes,
 TS 28.552 PM counters), TM Forum (TMF639, TMF921) and GTFS-realtime.
 """
 
