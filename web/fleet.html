@@ -139,7 +139,7 @@
 <body>
 <div id="app">
   <header>
-    <span class="brand">◆ MongoDB × Verizon</span>
+    <span class="brand">◆ MongoDB Atlas</span>
     <span class="title">Network intelligence for robotaxi fleets</span>
     <span class="sub" id="hSub">Midtown Manhattan · Tuesday afternoon</span>
     <span class="badge">SIMULATED NETWORK · ANONYMIZED FLEET</span>
@@ -184,7 +184,7 @@
       <div class="kpi"><div class="l">Projected completion</div><div class="v" id="kEta">–</div></div>
       <div class="kpi"><div class="l">Telemetry headroom kept</div><div class="v ok" id="kHead">5 <small>Mbit/s per car</small></div></div>
       <div class="kpi big"><div class="l">Retail users protected: cells pushed past 80% by the campaign</div><div class="v" id="kRetail">–</div></div>
-      <div class="kpi big"><div class="l">Delivered by tier (what Verizon bills)</div><div class="v" id="kTier" style="font-size:14px">–</div></div>
+      <div class="kpi big"><div class="l">Delivered by tier (what the operator bills)</div><div class="v" id="kTier" style="font-size:14px">–</div></div>
     </div>
     <h3>Vehicles updated</h3>
     <div class="muted" style="font-size:11px;margin:-2px 0 4px"><span class="ok">— planned (paced, deferred)</span> · <span style="color:#F2F7F5">- - all at 13:05</span> · <span class="bad">▮ cells pushed past 80% (all at 13:05)</span></div>
@@ -532,7 +532,7 @@ function panel(t) {
     Keep ${HEADROOM} Mbit/s per car for safety and remote assistance.`;
   $("cReq").style.display = MODE === "ota" ? "" : "none";
   $("cQuote").style.display = MODE === "ota" && t >= QUOTE_T ? "" : "none";
-  $("cQuote").innerHTML = `<div class="hd"><span class="who agent">VERIZON NETWORK AGENT</span>Quote, per vehicle<span class="sp"></span><a style="color:var(--green);cursor:pointer;font-size:11px" id="qEv">evidence</a></div>
+  $("cQuote").innerHTML = `<div class="hd"><span class="who agent">NETWORK AGENT</span>Quote, per vehicle<span class="sp"></span><a style="color:var(--green);cursor:pointer;font-size:11px" id="qEv">evidence</a></div>
     <div class="split"><div><div class="muted">Download now</div><div class="v blu">${NNOW}</div><div class="muted">discounted or standard cells, paced</div></div>
     <div><div class="muted">Defer into cheaper cells</div><div class="v vio">${NDEF}</div><div class="muted">next rides end in ${BETTER.map(b => SITE[b].name).join(", ")}</div></div></div>
     <div style="margin-top:6px" class="muted">Not offered: <b style="color:var(--red)">Hell's Kitchen</b>, radio quiet but backhaul AGG-MTN-W2 at 91%.</div>`;

@@ -1,0 +1,84 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- The market forecasts behind the OTA and connected-rides blog, one linear axis (US$ billion).
+     Palette: blue, aqua, orange (dark steps), validated on #0D1B26 with the dataviz validator (all pairs pass). -->
+<style>
+  html, body { margin: 0; width: 960px; height: 540px; overflow: hidden; background: #0D1B26; }
+  text { font-family: "Lexend Deca", "Helvetica Neue", Arial, sans-serif; }
+  .t1 { fill: #E6EEF2; font-size: 19px; font-weight: 600; }
+  .t2 { fill: #9FB3C1; font-size: 11.5px; }
+  .grp { fill: #E6EEF2; font-size: 12px; font-weight: 600; }
+  .grpS { fill: #9FB3C1; font-size: 10.5px; }
+  .src { fill: #C9D4DC; font-size: 11.5px; }
+  .scope { fill: #8FA3B2; font-size: 9.5px; }
+  .val { fill: #E6EEF2; font-size: 12px; font-weight: 500; paint-order: stroke; stroke: #0D1B26; stroke-width: 5px; }
+  .valS { fill: #9FB3C1; font-size: 10.5px; paint-order: stroke; stroke: #0D1B26; stroke-width: 5px; }
+  .tick { fill: #6F8798; font-size: 10px; }
+  .leg { fill: #9FB3C1; font-size: 10.5px; }
+  .foot { fill: #6F8798; font-size: 9.5px; }
+</style></head>
+<body>
+<svg id="c" width="960" height="540" viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+const BLUE = "#338ced", AQUA = "#00a888", ORANGE = "#e76624", GRID = "#1E3446", BASE = "#3A5266";
+const X0 = 290, X1 = 800, MAX = 450, x = (v) => X0 + (X1 - X0) * v / MAX;
+const BAR = 18, ROW = 34;
+// [group, colour, subtitle, rows: [source, low, high (null = single value), value label, note]]
+const GROUPS = [
+  ["Network APIs: the market itself", BLUE, "2030", [
+    ["Analysys Mason", 7.6, null, "$7.6B", "spending on CAMARA APIs, from $0.55B in 2024"],
+    ["Juniper Research", 8, null, "$8B", "operators' API revenue, from $0.28B in 2025"],
+    ["STL Partners", 31, null, "$31B", "the telecom industry's API revenue"]]],
+  ["What network APIs could unlock for operators", AQUA, "within 5 to 7 years", [
+    ["McKinsey, for the GSMA", 100, 300, "$100B to $300B", "operators' connectivity and edge revenue"]]],
+  ["The buyers: robotaxis and shared autonomous mobility", ORANGE, "2035, worldwide", [
+    ["McKinsey", 190, 430, "$190B to $430B", "shared autonomous mobility, robotaxis included"],
+    ["Goldman Sachs", 415, null, "$415B", "robotaxis only"]]],
+];
+Promise.all(['400 12px "Lexend Deca"', '500 12px "Lexend Deca"', '600 12px "Lexend Deca"'].map(f => document.fonts.load(f))).then(draw);   // measure text only once the font is in
+function draw() {
+const svg = document.getElementById("c"), NS = "http://www.w3.org/2000/svg";
+const el = (tag, a, txt) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; svg.appendChild(e); return e; };
+// a bar with a 4px rounded data end, square at the baseline
+const bar = (x0, x1, y, fill, op) => {
+  const w = Math.max(2, x1 - x0), r = Math.min(4, w / 2);
+  el("path", { d: `M${x0},${y} H${x0 + w - r} Q${x0 + w},${y} ${x0 + w},${y + r} V${y + BAR - r} Q${x0 + w},${y + BAR} ${x0 + w - r},${y + BAR} H${x0} Z`, fill, "fill-opacity": op });
+};
+el("text", { x: 24, y: 40, class: "t1" }, "Network APIs open the door to a market worth hundreds of billions");
+el("text", { x: 24, y: 60, class: "t2" }, "Forecasts by analyst firm, US$ billion, all on one scale.");
+// legend (three groups)
+let lx = 24;
+for (const [g, c] of GROUPS) { el("rect", { x: lx, y: 76, width: 10, height: 10, rx: 2, fill: c }); const t = el("text", { x: lx + 15, y: 85, class: "leg" }, g); lx += 15 + t.getComputedTextLength() + 22; }
+el("rect", { x: 24, y: 94, width: 14, height: 10, fill: "#8FA3B2" }); el("rect", { x: 40, y: 94, width: 22, height: 10, rx: 2, fill: "#8FA3B2", "fill-opacity": 0.38 });
+el("text", { x: 68, y: 103, class: "leg" }, "A range forecast: solid up to the low estimate, lighter from there to the high estimate");
+// grid behind the bars, broken by the group headings
+const gridLayer = el("g", {}), yTop = 118, bands = [];
+let y = yTop + 10;
+for (const [g, c, sub, rows] of GROUPS) {
+  const gt = el("text", { x: 24, y: y + 12, class: "grp" }, g);
+  el("text", { x: 32 + gt.getComputedTextLength(), y: y + 12, class: "grpS" }, `· ${sub}`);
+  y += 26; bands.push([y - 6, y + rows.length * ROW - 8]);
+  for (const [src, lo, hi, lab, note] of rows) {
+    el("text", { x: 36, y: y + 7, class: "src" }, src);
+    el("text", { x: 36, y: y + 21, class: "scope" }, note);
+    bar(X0, x(lo), y, c, 1);
+    let end = x(lo);
+    if (hi != null) { bar(x(lo) + 2, x(hi), y, c, 0.38); end = x(hi); }
+    el("text", { x: end + 8, y: y + 13, class: "val" }, lab);
+    y += ROW;
+  }
+  y += 16;
+}
+const yBot = y - 8;
+for (const v of [0, 100, 200, 300, 400]) {
+  for (const [a, b] of bands) { const l = document.createElementNS(NS, "line");
+    Object.entries({ x1: x(v), x2: x(v), y1: a, y2: b, stroke: v ? GRID : BASE, "stroke-width": 1 }).forEach(([k, val]) => l.setAttribute(k, val)); gridLayer.appendChild(l); }
+  el("text", { x: x(v), y: yBot + 16, class: "tick", "text-anchor": "middle" }, v ? `$${v}B` : "0");
+}
+svg.insertBefore(gridLayer, svg.firstChild);
+el("text", { x: 24, y: 504, class: "foot" }, "Sources: Analysys Mason (June 2025, CAMARA API spending); Juniper Research (August 2025, via App Developer Magazine); STL Partners (August 2025);");
+el("text", { x: 24, y: 518, class: "foot" }, "McKinsey for the GSMA (February 2024); McKinsey Center for Future Mobility (November 2026); Goldman Sachs (May 2026). Definitions differ; ranges are scenarios.");
+}
+</script>
+</body></html>

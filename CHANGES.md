@@ -1,5 +1,30 @@
 # CHANGES.md
 
+## 2026-12-01
+
+### Network map: carrier-agnostic
+
+The network map's three scenarios no longer name an operator, so the demo
+can be shown to any carrier. The header says "MongoDB Atlas" instead of a
+co-brand, the robotaxi page's network agent is "NETWORK AGENT", the tier
+KPI reads "what the operator bills", and the code's comments say the sites
+are no operator's real network. The seeded data never named one.
+
+### Help: the night steps follow the blog
+
+The agent's sleep checks start at 20:00, when the energy intent starts
+(not 18:00), and step 2 says why the agent acts on the alert: the radios
+wake cells only once people feel the congestion, which is what happened at
+Grand Central in October.
+
+The "Can this cell sleep?" diagram (`tools/diagrams/green.py`) now shows
+the moment of the alert, 01:10, not 01:30: Penn Station's capacity cell
+passes all four checks (9% now, 10% forecast, its coverage cell at 36%, no
+promise), because nothing in the network's own data sees the crowd coming;
+"Which cells does this alert touch?" finds six cells within 300 m, and the
+agent wakes them at 01:11. The left side shows the four inputs and the
+alert as short documents, each labelled with the question it answers.
+
 ## 2026-11-30
 
 ### Night shift: the agent wakes cells before the crowd, and learns how far it spreads
