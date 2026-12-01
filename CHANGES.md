@@ -2,6 +2,34 @@
 
 ## 2026-11-30
 
+### Night shift: the agent wakes cells before the crowd, and learns how far it spreads
+
+The night's surprise now shows what only the agent and the data layer can
+do. Waking a sleeping cell when the cell beside it fills up is built into
+the radios, and it comes late: people feel the congestion first. Now the
+MTA alert reaches the agent by change stream at 01:10; it asks which
+sleeping cells are near the station and whether it has seen a night like
+this before, finds a similar suspension at Grand Central in October by
+meaning, and wakes the capacity cells within 300 m of Penn Station before
+the crowd arrives. The radios' own wake-up stays as the safety net and
+catches the crowd where it spreads further (Herald Square, the Garment
+District). When the alert closes at 02:25 the agent puts the cells back
+to sleep and stores a lesson computed from the night: wake within 500 m
+next time, proposed to the NOC as a rule for the energy policy.
+
+- Hero queries: "Which cells does this alert touch?" ($geoNear) and "Have
+  we seen a night like this before?" ($vectorSearch over the new
+  `ran_knowledge` lessons) join "Can this cell sleep?", each with a live
+  "Run it on Atlas" tab.
+- The night diagram's events, lesson and percentages now come from the
+  page's simulation; the help page, the cell-sleep diagram and the docs
+  tell the same story.
+- Honest labels: the decisions log, the evidence and lesson popups and the
+  help page say that the energy agent's decisions are replayed in the
+  page, while its three questions run live on Atlas. "Why MongoDB" lists
+  Agent Engine for the agent's traces, memory and approvals as the next
+  version (`ENERGY_AGENT_PLAN.md`).
+
 ### "Can this cell sleep?", and a clearer data-flow diagram
 
 The night shift now asks "Can this cell sleep?" instead of "Can this carrier

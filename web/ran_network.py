@@ -77,6 +77,9 @@ POLICY = {"sleep_fcst_lt": 15, "cov_after_offload_lt": 55, "wake_cov_gt": 65, "w
 # so the agent's 02:30 check resumes the saving
 DISRUPTION = {"start": 430, "peakAt": 460, "holdTo": 480, "endAt": 505}
 SURGE = {"NYC-MTN-0412": [70, 85, 55], "NYC-MTN-0388": [30, 25, 35], "NYC-MTN-0420": [20, 28, 15]}
+# When a transit alert stops trains at a hub, the agent wakes the sleeping capacity cells this close to it
+# before the crowd arrives: the radius the Grand Central lesson (LESSONS below) advised
+ALERT_WAKE_M = 300
 GRID = {"price": [62, 58, 49, 43, 39, 35, 31, 29, 28, 28], "carbon": [310, 300, 290, 282, 276, 270, 262, 258, 255, 255]}
 
 
@@ -223,9 +226,40 @@ def documents() -> dict[str, list[dict]]:
               "informed_entity": [{"route_id": "A"}, {"route_id": "C"}, {"route_id": "E"}, {"stop_id": "A28"}],
               "active_period": {"start": iso(DISRUPTION["start"]), "end": iso(DISRUPTION["endAt"])},
               "location": {"type": "Point", "coordinates": [-73.9935, 40.7506]}, "fictional": True}]
+    lessons = [{**x, "kind": "energy_lesson", "written_by": "energy agent", "fictional": True} for x in LESSONS]
     return {"ran_sites": sites, "ran_cells": cells, "ran_load_forecast": forecast, "ran_pm_counters": pm,
             "grid_signals": grid, "service_commitments": promises, "energy_policy": policy,
-            "energy_intents": intent, "transit_alerts": alert}
+            "energy_intents": intent, "transit_alerts": alert, "ran_knowledge": lessons}
+
+
+# Lessons the agent wrote on earlier nights (fictional history), searchable by meaning. The Grand
+# Central one is why it wakes the cells around Penn Station as soon as tonight's alert arrives.
+LESSONS = [
+    {"_id": "LESSON-2026-10-14-GCT", "date": "2026-10-14", "site_id": "NYC-MTN-0109", "site_name": "Grand Central",
+     "area_type": "transit", "hour": 0,
+     "text": "Subway service suspended at Grand Central-42 St at 00:40 (4 5 6 trains). Crowds reached the street within "
+             "ten minutes, before the capacity cells woke on load: the coverage layer reached 81% for six minutes. "
+             f"When a transit alert suspends trains at a hub at night, wake the capacity cells within {ALERT_WAKE_M} m "
+             "of the station as soon as the alert arrives."},
+    {"_id": "LESSON-2026-09-20-PABT", "date": "2026-09-20", "site_id": "NYC-MTN-0301", "site_name": "Port Authority",
+     "area_type": "transit", "hour": 2,
+     "text": "Bus terminal closed overnight for planned maintenance from 01:00 to 05:00. Load at Port Authority stayed "
+             "below the forecast, and its capacity cells could have slept 30 minutes earlier. A planned closure lowers "
+             "load: no cells need waking."},
+    {"_id": "LESSON-2026-11-02-MSG", "date": "2026-11-02", "site_id": "NYC-MTN-0412", "site_name": "Penn Station / MSG",
+     "area_type": "transit", "hour": 23,
+     "text": "A concert at Madison Square Garden ended at 23:10. The forecast already included it as a planned event, "
+             "and the capacity cells stayed awake until 23:45. No action was needed."},
+    {"_id": "LESSON-2026-10-31-HK", "date": "2026-10-31", "site_id": "NYC-MTN-0702", "site_name": "Hell's Kitchen",
+     "area_type": "residential", "hour": 1,
+     "text": "Halloween crowds in Hell's Kitchen kept the capacity cells busy until 01:30; the forecast underestimated "
+             "the holiday. Holidays need their own forecast."},
+]
+# Atlas Vector Search on ran_knowledge: Atlas embeds the text itself (voyage-4); the filters narrow it down
+KNOWLEDGE_INDEX = "ran_knowledge_index"
+KNOWLEDGE_INDEX_DEFINITION = {"fields": [
+    {"type": "autoEmbed", "modality": "text", "path": "text", "model": "voyage-4"},
+    {"type": "filter", "path": "kind"}, {"type": "filter", "path": "area_type"}, {"type": "filter", "path": "hour"}]}
 
 
 TIMESERIES = {"ran_pm_counters": "minutes", "grid_signals": "hours"}
@@ -274,4 +308,36 @@ def can_sleep_pipeline(at: datetime.datetime) -> list[dict]:
                 {"$lt": [{"$ifNull": ["$coverage_after_offload", 999]}, POLICY["cov_after_offload_lt"]]},
                 {"$eq": [{"$size": "$promises"}, 0]}]}}},
         {"$sort": {"safe_to_sleep": -1, "load_now": 1}},
+    ]
+
+
+def alert_cells_pipeline(alert: dict, radius_m: int = ALERT_WAKE_M) -> list[dict]:
+    """'Which cells does this alert touch?': the capacity cells near a transit alert (2dsphere), how
+    fast each can be back, and which coverage cell carries its users while it sleeps."""
+    return [
+        {"$geoNear": {"near": alert["location"], "distanceField": "distance_m", "maxDistance": radius_m,
+                      "spherical": True, "key": "location", "query": {"layer": "capacity"}}},
+        {"$graphLookup": {
+            "from": "ran_cells", "startWith": "$isESCoveredBy", "connectFromField": "isESCoveredBy",
+            "connectToField": "_id", "maxDepth": 0, "as": "carries_its_users"}},
+        {"$project": {
+            "_id": 1, "site_id": 1, "sector": 1, "kind": 1, "distance_m": {"$round": ["$distance_m", 0]},
+            "wake_time_s": "$energy_profile.wake_time_s", "carries_its_users": "$carries_its_users._id"}},
+        {"$sort": {"distance_m": 1}},
+    ]
+
+
+LESSON_QUERY = "Subway trains suspended at a transit hub after midnight, crowds leave the station"
+
+
+def lessons_pipeline(query: str = LESSON_QUERY) -> list[dict]:
+    """'Have we seen a night like this before?': past lessons by meaning, filtered to transit
+    sites after midnight, in one $vectorSearch stage."""
+    return [
+        {"$vectorSearch": {
+            "index": KNOWLEDGE_INDEX, "path": "text", "query": query,
+            "filter": {"$and": [{"kind": {"$eq": "energy_lesson"}}, {"area_type": {"$eq": "transit"}},
+                                {"hour": {"$gte": 0, "$lte": 4}}]},
+            "numCandidates": 100, "limit": 3}},
+        {"$project": {"_id": 1, "site_name": 1, "date": 1, "text": 1, "score": {"$meta": "vectorSearchScore"}}},
     ]
