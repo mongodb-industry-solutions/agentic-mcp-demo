@@ -291,14 +291,14 @@
     Manhattan radio network, scenario <i>Night shift</i>. As offices empty, the network
     puts idle 5G capacity cells to sleep (engineers call them capacity carriers); the coverage cell on the same sector always stays on.
     No shell prompts: press <b>▶ Play</b> and narrate. The map is drawn from the
-    network's documents in Atlas; the night is simulated in the page.
+    network's documents in Atlas; the night, including the energy agent's decisions, is replayed in the page. The three questions the agent asks run live on Atlas (⚡ Hero queries).
   </p>
   <figure class="dia"><a href="help/img/green-cell-sleep-query.png" target="_blank" title="Open full size"><img src="help/img/green-cell-sleep-query.png" alt="A capacity cell and the energy policy beside the query Can this cell sleep?" loading="lazy"></a>
     <figcaption>Before the agent puts a capacity cell to sleep it asks Atlas one question: the cell and the rules on the left, the live answer for 01:30 on the right.</figcaption></figure>
   <figure class="dia"><a href="help/img/green-night-incident.png" target="_blank" title="Open full size"><img src="help/img/green-night-incident.png" alt="The transit alert and the stored lesson beside the night's timeline and power curve" loading="lazy"></a>
-    <figcaption>The night's surprise: an outside alert, a deterministic reflex that wakes capacity cells where the crowd goes, the agent back to sleep at 02:30 and the lesson it stores.</figcaption></figure>
+    <figcaption>The night's surprise: an outside alert, the agent waking capacity cells before the crowd arrives, the radios' own wake-up where the crowd spreads further, the agent back to sleep when the alert closes, and the lesson it stores.</figcaption></figure>
   <div class="flow" style="border-left-color:#00ED64">
-    <div class="flow-title" style="color:#00ED64">Night shift: sleep → unplanned spike → reflex → resume → lesson</div>
+    <div class="flow-title" style="color:#00ED64">Night shift: sleep → alert → wake ahead of the crowd → resume → lesson</div>
     <div class="flow-sub">Page: /night · same session token as the shell</div>
 
     <div class="step">
@@ -313,23 +313,23 @@
       <div class="step-n">2</div>
       <div class="step-body">
         <p style="margin:0"><b>01:10, the train</b></p>
-        <p class="why">A subway disruption sends crowds up at Penn Station, where capacity cells sleep. Within minutes the deterministic reflex wakes them, one sector at a time: the energy saving stops right away where it has to.</p>
+        <p class="why">A subway disruption sends crowds up at Penn Station, where capacity cells sleep. The transit alert reaches the agent by change stream; a similar night at Grand Central says to wake the cells within 300 m at once, so the agent wakes them before the crowd arrives. Where the crowd spreads further (Herald Square, the Garment District), the radios' own wake-up catches it, with no AI involved. The saving continues everywhere else.</p>
       </div>
     </div>
 
     <div class="step">
       <div class="step-n">3</div>
       <div class="step-body">
-        <p style="margin:0"><b>02:30, back to sleep</b></p>
-        <p class="why">Once most people are home, the saving resumes and the agent stores the lesson. The night ends at about 29% less power.</p>
+        <p style="margin:0"><b>02:25, back to sleep</b></p>
+        <p class="why">The transit authority closes the alert and the counters agree, so the agent puts the cells back to sleep. It stores what the night taught it: the crowd needed cells about 500 m from the station, so next time it wakes within 500 m. Whether that becomes a standing rule in the energy policy is the NOC's decision. The night ends at about 29% less power.</p>
       </div>
     </div>
 
     <div class="step">
       <div class="step-n">4</div>
       <div class="step-body">
-        <p style="margin:0"><b>Hero queries → Run it on Atlas</b></p>
-        <p class="why">"Can this cell sleep?" runs live on Atlas for the current minute: inventory, p95 of the 3GPP counters, the forecast, the coverage relation ($graphLookup) and the service promises in one aggregation. At 01:30 Penn Station shows 85% measured load against a 10% forecast: not safe.</p>
+        <p style="margin:0"><b>Hero queries → ▶ Run it on Atlas</b></p>
+        <p class="why">Three queries, each live on Atlas. "Can this cell sleep?" for the current minute: inventory, p95 of the 3GPP counters, the forecast, the coverage relation ($graphLookup) and the service promises in one aggregation; at 01:30 Penn Station shows 85% measured load against a 10% forecast: not safe. "Which cells does this alert touch?": $geoNear from the alert finds the capacity cells within 300 m. "Have we seen a night like this before?": $vectorSearch over past lessons, filtered to transit sites after midnight, finds Grand Central by meaning.</p>
       </div>
     </div>
   </div>

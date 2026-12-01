@@ -7,13 +7,14 @@
 Seed the Midtown radio network of the network map into network_twin (NETWORK_DB):
 the night shift (Green Autonomous Networks, web/ran_network.py: the
 operator's inventory, 3GPP PM counters, forecasts, service promises, energy
-policy and intent, grid and transit signals) and the robotaxi afternoon
+policy and intent, grid and transit signals, and the agent's lessons from
+earlier nights with their Atlas Vector Search index) and the robotaxi afternoon
 (web/fleet_network.py: the fleet's cars, the OTA campaign and the network's
 per-vehicle offers, backhaul topology, price tiers, the ride request, and
 the afternoon's counters and forecasts in the same collections). Shared
 reference data, not per lane.
 
-    MONGODB_URI=... python seed/ran_seed.py [--reset]
+    MONGODB_URI=... python seed/ran_seed.py [--reset] [--only ran_knowledge,...]
 
 Refuses a cluster whose host does not contain "oss-demos" unless
 --any-cluster is given: the legacy demo's cluster must not get these.
@@ -37,6 +38,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--reset", action="store_true", help="drop the collections first")
     ap.add_argument("--any-cluster", action="store_true", help="allow a cluster other than oss-demos")
+    ap.add_argument("--only", default="", help="comma-separated collections to seed (default: all)")
     args = ap.parse_args()
     uri = os.environ["MONGODB_URI"]
     if "oss-demos" not in uri and not args.any_cluster:
@@ -45,6 +47,8 @@ def main():
     docs = ran_network.documents()
     for name, rows in fleet_network.documents().items():   # shared collections get both scenarios' rows
         docs.setdefault(name, []).extend(rows)
+    if args.only:
+        docs = {k: v for k, v in docs.items() if k in args.only.split(",")}
     existing = set(db.list_collection_names())
     for name, rows in docs.items():
         if args.reset and name in existing:
@@ -61,6 +65,9 @@ def main():
             for row in rows:
                 coll.replace_one({"_id": row["_id"]}, row, upsert=True)
         print(f"{name}: {len(rows)} documents")
+    vector_index(db)
+    if args.only:
+        return
     db["ran_sites"].create_index([("location", "2dsphere")])
     db["ran_cells"].create_index([("location", "2dsphere")])
     db["ran_cells"].create_index([("cluster", 1), ("layer", 1)])
@@ -73,6 +80,20 @@ def main():
         db[name].create_index([("expires_at", 1)], expireAfterSeconds=0)
     db["transport_links"].create_index([("from", 1)])
     print("indexes ready")
+
+
+
+def vector_index(db):
+    """The lessons' vector index (Atlas embeds the text with voyage-4); a no-op when it exists."""
+    from pymongo.operations import SearchIndexModel
+    coll, name = db["ran_knowledge"], ran_network.KNOWLEDGE_INDEX
+    found = [i for i in coll.list_search_indexes() if i.get("name") == name]
+    if found:
+        print(f"{name}: exists ({found[0].get('status')})")
+        return
+    coll.create_search_index(SearchIndexModel(definition=ran_network.KNOWLEDGE_INDEX_DEFINITION, name=name,
+                                              type="vectorSearch"))
+    print(f"{name}: submitted, queryable in about a minute")
 
 
 if __name__ == "__main__":
