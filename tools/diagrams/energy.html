@@ -1,0 +1,88 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- How much radio energy each approach saves, for the green networking blog, one linear axis (percent).
+     Palette: blue, aqua, orange (dark steps), validated on #0D1B26 with the dataviz validator (all pairs pass). -->
+<style>
+  html, body { margin: 0; width: 960px; height: 540px; overflow: hidden; background: #0D1B26; }
+  text { font-family: "Lexend Deca", "Helvetica Neue", Arial, sans-serif; }
+  .t1 { fill: #E6EEF2; font-size: 19px; font-weight: 600; }
+  .t2 { fill: #9FB3C1; font-size: 11.5px; }
+  .grp { fill: #E6EEF2; font-size: 12px; font-weight: 600; }
+  .grpS { fill: #9FB3C1; font-size: 10.5px; }
+  .src { fill: #C9D4DC; font-size: 11.5px; }
+  .scope { fill: #8FA3B2; font-size: 9.5px; }
+  .val { fill: #E6EEF2; font-size: 12px; font-weight: 500; paint-order: stroke; stroke: #0D1B26; stroke-width: 5px; }
+  .valS { fill: #9FB3C1; font-size: 10.5px; paint-order: stroke; stroke: #0D1B26; stroke-width: 5px; }
+  .tick { fill: #6F8798; font-size: 10px; }
+  .leg { fill: #9FB3C1; font-size: 10.5px; }
+  .foot { fill: #6F8798; font-size: 9.5px; }
+</style></head>
+<body>
+<svg id="c" width="960" height="540" viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+const BLUE = "#338ced", AQUA = "#00a888", ORANGE = "#e76624", GRID = "#1E3446", BASE = "#3A5266";
+const X0 = 290, X1 = 800, MAX = 40, x = (v) => X0 + (X1 - X0) * v / MAX;
+const BAR = 16, ROW = 30;
+// [group, colour, subtitle, rows: [source, low, high (null = single value), value label, note]]
+const GROUPS = [
+  ["Timers: sleep on a fixed schedule", BLUE, "today's common setting", [
+    ["GSMA", 5, 10, "5% to 10%", "timer-based shutdowns, typical"]]],
+  ["AI-based energy management", AQUA, "in live networks", [
+    ["GSMA", 10, 20, "10% to 20%", "live deployments, share of RAN power"],
+    ["Samsung, with Verizon", 15, null, "15%", "field tests, average"],
+    ["Huawei", 10, null, "10%", "network level, its own figure"],
+    ["GSMA", null, 30, "up to 30%", "the potential of AI, today's consumption"]]],
+  ["Trials at selected sites", ORANGE, "vendor and operator figures", [
+    ["Ericsson, with Vodafone UK", null, 33, "up to 33%", "5G radio units, daily, London trial sites"],
+    ["Ericsson, at stc", 15, null, "15%", "LTE radio units, one feature (Micro Sleep Tx)"]]],
+];
+Promise.all(['400 12px "Lexend Deca"', '500 12px "Lexend Deca"', '600 12px "Lexend Deca"'].map(f => document.fonts.load(f))).then(draw);   // measure text only once the font is in
+function draw() {
+const svg = document.getElementById("c"), NS = "http://www.w3.org/2000/svg";
+const el = (tag, a, txt) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; svg.appendChild(e); return e; };
+// a bar with a 4px rounded data end, square at the baseline
+const bar = (x0, x1, y, fill, op) => {
+  const w = Math.max(2, x1 - x0), r = Math.min(4, w / 2);
+  el("path", { d: `M${x0},${y} H${x0 + w - r} Q${x0 + w},${y} ${x0 + w},${y + r} V${y + BAR - r} Q${x0 + w},${y + BAR} ${x0 + w - r},${y + BAR} H${x0} Z`, fill, "fill-opacity": op });
+};
+el("text", { x: 24, y: 40, class: "t1" }, "AI-based energy management saves up to twice as much as timers");
+el("text", { x: 24, y: 60, class: "t2" }, "Share of radio energy saved, one scale. Energy is 15% to 30% of network operating costs, and 76% of it is used in the radio network.");
+// legend (three groups)
+let lx = 24;
+for (const [g, c] of GROUPS) { el("rect", { x: lx, y: 76, width: 10, height: 10, rx: 2, fill: c }); const t = el("text", { x: lx + 15, y: 85, class: "leg" }, g); lx += 15 + t.getComputedTextLength() + 22; }
+el("rect", { x: 24, y: 94, width: 14, height: 10, fill: "#8FA3B2" }); el("rect", { x: 40, y: 94, width: 22, height: 10, rx: 2, fill: "#8FA3B2", "fill-opacity": 0.38 });
+const rk = el("text", { x: 68, y: 103, class: "leg" }, "A range: solid to the low end, lighter to the high end");
+const ux = 68 + rk.getComputedTextLength() + 24;
+el("rect", { x: ux, y: 94, width: 36, height: 10, rx: 2, fill: "#8FA3B2", "fill-opacity": 0.38 });
+el("text", { x: ux + 44, y: 103, class: "leg" }, "Lighter bar alone: an upper bound (\u201cup to\u201d)");
+// grid behind the bars, broken by the group headings
+const gridLayer = el("g", {}), yTop = 118, bands = [];
+let y = yTop + 10;
+for (const [g, c, sub, rows] of GROUPS) {
+  const gt = el("text", { x: 24, y: y + 12, class: "grp" }, g);
+  el("text", { x: 32 + gt.getComputedTextLength(), y: y + 12, class: "grpS" }, `· ${sub}`);
+  y += 24; bands.push([y - 6, y + rows.length * ROW - 8]);
+  for (const [src, lo, hi, lab, note] of rows) {
+    el("text", { x: 36, y: y + 7, class: "src" }, src);
+    el("text", { x: 36, y: y + 21, class: "scope" }, note);
+    let end;
+    if (lo == null) { bar(X0, x(hi), y, c, 0.38); end = x(hi); }
+    else { bar(X0, x(lo), y, c, 1); end = x(lo); if (hi != null) { bar(x(lo) + 2, x(hi), y, c, 0.38); end = x(hi); } }
+    el("text", { x: end + 8, y: y + 13, class: "val" }, lab);
+    y += ROW;
+  }
+  y += 10;
+}
+const yBot = y - 8;
+for (const v of [0, 10, 20, 30, 40]) {
+  for (const [a, b] of bands) { const l = document.createElementNS(NS, "line");
+    Object.entries({ x1: x(v), x2: x(v), y1: a, y2: b, stroke: v ? GRID : BASE, "stroke-width": 1 }).forEach(([k, val]) => l.setAttribute(k, val)); gridLayer.appendChild(l); }
+  el("text", { x: x(v), y: yBot + 16, class: "tick", "text-anchor": "middle" }, v ? `${v}%` : "0");
+}
+svg.insertBefore(gridLayer, svg.firstChild);
+el("text", { x: 24, y: 504, class: "foot" }, "Sources: GSMA, Energy Implications of AI for Mobile Operators (2026); GSMA Intelligence (2024); Samsung (February 2025); Huawei on gsma.com (2025);");
+el("text", { x: 24, y: 518, class: "foot" }, "Vodafone UK (March 2025); Ericsson (February 2023). Vendor and trial figures are their own claims; scopes differ (single feature, radio unit, whole RAN).");
+}
+</script>
+</body></html>

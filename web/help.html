@@ -293,8 +293,8 @@
     No shell prompts: press <b>▶ Play</b> and narrate. The map is drawn from the
     network's documents in Atlas; the night, including the energy agent's decisions, is replayed in the page. The three questions the agent asks run live on Atlas (⚡ Hero queries).
   </p>
-  <figure class="dia"><a href="help/img/green-cell-sleep-query.png" target="_blank" title="Open full size"><img src="help/img/green-cell-sleep-query.png" alt="A capacity cell and the energy policy beside the query Can this cell sleep?" loading="lazy"></a>
-    <figcaption>Before the agent puts a capacity cell to sleep it asks Atlas one question: the cell and the rules on the left, the live answer for 01:30 on the right.</figcaption></figure>
+  <figure class="dia"><a href="help/img/green-cell-sleep-query.png" target="_blank" title="Open full size"><img src="help/img/green-cell-sleep-query.png" alt="What Atlas reads for a capacity cell at Penn Station at 01:10, beside the answers of Can this cell sleep? and Which cells does this alert touch?" loading="lazy"></a>
+    <figcaption>Before the agent puts a capacity cell to sleep it asks Atlas one question. At 01:10 at Penn Station all four checks say yes: the network's own data can't see the crowd coming. The transit alert can, and the agent wakes the cells before the crowd.</figcaption></figure>
   <figure class="dia"><a href="help/img/green-night-incident.png" target="_blank" title="Open full size"><img src="help/img/green-night-incident.png" alt="The transit alert and the stored lesson beside the night's timeline and power curve" loading="lazy"></a>
     <figcaption>The night's surprise: an outside alert, the agent waking capacity cells before the crowd arrives, the radios' own wake-up where the crowd spreads further, the agent back to sleep when the alert closes, and the lesson it stores.</figcaption></figure>
   <div class="flow" style="border-left-color:#00ED64">
@@ -304,8 +304,8 @@
     <div class="step">
       <div class="step-n">1</div>
       <div class="step-body">
-        <p style="margin:0"><b>18:00 to 01:00, the tide goes out</b></p>
-        <p class="why">Offices empty; the agent's 15-minute check puts idle capacity cells and small cells to sleep. Power falls against the always-on line; every service promise holds (the hospital slice never sleeps).</p>
+        <p style="margin:0"><b>20:00 to 01:10, the tide goes out</b></p>
+        <p class="why">Offices empty. From 20:00, when the energy intent starts, the agent's 15-minute check puts idle capacity cells and small cells to sleep. Power falls against the always-on line; every service promise holds (the hospital slice never sleeps).</p>
       </div>
     </div>
 
@@ -313,7 +313,7 @@
       <div class="step-n">2</div>
       <div class="step-body">
         <p style="margin:0"><b>01:10, the train</b></p>
-        <p class="why">A subway disruption sends crowds up at Penn Station, where capacity cells sleep. The transit alert reaches the agent by change stream; a similar night at Grand Central says to wake the cells within 300 m at once, so the agent wakes them before the crowd arrives. Where the crowd spreads further (Herald Square, the Garment District), the radios' own wake-up catches it, with no AI involved. The saving continues everywhere else.</p>
+        <p class="why">A subway disruption sends crowds up at Penn Station, where capacity cells sleep. The radios would wake them only once people feel the congestion; the agent learns sooner, because the transit alert reaches it by change stream. At Grand Central in October the crowd reached the street before the radios woke, and that night's lesson says to wake the cells within 300 m as soon as the alert arrives, so the agent wakes them before the crowd arrives. Where the crowd spreads further (Herald Square, the Garment District), the radios' own wake-up catches it, with no AI involved. The saving continues everywhere else.</p>
       </div>
     </div>
 
@@ -329,7 +329,7 @@
       <div class="step-n">4</div>
       <div class="step-body">
         <p style="margin:0"><b>Hero queries → ▶ Run it on Atlas</b></p>
-        <p class="why">Three queries, each live on Atlas. "Can this cell sleep?" for the current minute: inventory, p95 of the 3GPP counters, the forecast, the coverage relation ($graphLookup) and the service promises in one aggregation; at 01:30 Penn Station shows 85% measured load against a 10% forecast: not safe. "Which cells does this alert touch?": $geoNear from the alert finds the capacity cells within 300 m. "Have we seen a night like this before?": $vectorSearch over past lessons, filtered to transit sites after midnight, finds Grand Central by meaning.</p>
+        <p class="why">Three queries, each live on Atlas. "Can this cell sleep?" for the current minute: inventory, p95 of the 3GPP counters, the forecast, the coverage relation ($graphLookup) and the service promises in one aggregation; at 01:10 Penn Station passes all four checks (9% now, 10% forecast), though a crowd is coming; from 01:15 the counters show it (85% at 01:30) and the answer is no. "Which cells does this alert touch?": $geoNear from the alert finds the capacity cells within 300 m. "Have we seen a night like this before?": $vectorSearch over past lessons, filtered to transit sites after midnight, finds Grand Central by meaning.</p>
       </div>
     </div>
   </div>

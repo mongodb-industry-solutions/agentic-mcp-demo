@@ -1,0 +1,100 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- The night shift's data flow, for IT decision makers: data in, one operational data layer, decisions out.
+     Same style as architecture.html (the robotaxi scenarios). -->
+<style>
+  :root { --bg: #0D1B26; --text: #E6EEF2; --dim: #9FB3C1; --mute: #6F8798; --green: #00ED64; --blue: #6EA8FE; --amber: #F5B83D; --violet: #B98CFF; }
+  html, body { margin: 0; width: 960px; height: 540px; overflow: hidden; background: var(--bg); color: var(--text);
+               font-family: "Lexend Deca", "Helvetica Neue", Arial, sans-serif; }
+  .page { box-sizing: border-box; height: 540px; padding: 16px 20px 14px; display: flex; flex-direction: column; }
+  .title { display: flex; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+  .title h1 { margin: 0; font-size: 17px; font-weight: 600; }
+  .title span { font-size: 11px; color: var(--dim); }
+  .cols { flex: 1; display: grid; grid-template-columns: 238px 26px 1fr 26px 238px; min-height: 0; }
+  .head { font-size: 10px; font-weight: 600; letter-spacing: .1em; color: var(--mute); margin: 0 0 6px 2px; }
+  .stack { display: flex; flex-direction: column; gap: 8px; }
+  .box { border-radius: 9px; padding: 9px 12px; box-sizing: border-box; border: 1px solid; }
+  .box h3 { margin: 0 0 4px; font-size: 10px; font-weight: 600; letter-spacing: .08em; }
+  .box ul { margin: 0; padding: 0; list-style: none; }
+  .box li { font-size: 11.5px; line-height: 1.32; margin: 2px 0; }
+  .box li small { display: block; font-size: 10px; color: var(--dim); }
+  .op   { background: #12283A; border-color: rgba(110,168,254,.55); } .op h3 { color: var(--blue); }
+  .ext  { background: #2A2412; border-color: rgba(245,184,61,.7); }  .ext h3 { color: var(--amber); }
+  .arrow { display: flex; flex-direction: column; justify-content: space-around; align-items: center; color: var(--mute); font-size: 16px; padding-top: 18px; }
+  .atlas { border: 1.6px solid var(--green); border-radius: 12px; background: #0F2A22; padding: 9px 14px 9px; display: flex; flex-direction: column; gap: 6px; }
+  .atlas .brand { font-size: 14px; font-weight: 600; color: var(--green); }
+  .atlas .brand span { font-weight: 400; color: var(--dim); font-size: 11px; margin-left: 6px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .cell { background: #133A2E; border-radius: 7px; padding: 8px 11px; }
+  .cell b { display: block; font-size: 12.5px; font-weight: 500; }
+  .cell i { font-style: normal; display: block; font-size: 10.5px; line-height: 1.3; color: var(--dim); margin-top: 2px; }
+  .tag { display: inline-block; font-size: 9px; color: #9EE6BF; border: 1px solid rgba(0,237,100,.35); border-radius: 3px; padding: 0 4px; margin-top: 4px; }
+  .cell.partner { background: #2E2A16; } .cell.partner .tag { color: #F7D88A; border-color: rgba(245,184,61,.45); }
+  .q { border: 1px dashed rgba(0,237,100,.6); border-radius: 7px; padding: 5px 11px; }
+  .q b { font-size: 12.5px; font-weight: 500; } .q i { font-style: normal; font-size: 10.5px; line-height: 1.3; color: var(--dim); display: block; margin-top: 2px; }
+  .out .box { background: #12283A; border-color: rgba(159,179,193,.4); }
+  .out .agents { background: #14323A; border-color: rgba(0,237,100,.6); } .out .agents h3 { color: var(--green); }
+  .out .radio { background: #12283A; border-color: rgba(110,168,254,.55); } .out .radio h3 { color: var(--blue); }
+  .out .net { background: #241A3A; border-color: rgba(185,140,255,.7); } .out .net h3 { color: var(--violet); }
+  .out .noc h3, .out .rep h3 { color: var(--dim); }
+  .out p { margin: 0; font-size: 11px; line-height: 1.32; }
+  .band { margin-top: 10px; border: 1px solid rgba(0,237,100,.5); border-radius: 9px; background: #0F2A22; padding: 7px 14px;
+          display: flex; align-items: center; gap: 12px; font-size: 11.5px; }
+  .band b { color: var(--green); font-weight: 600; white-space: nowrap; }
+  .band small { color: var(--mute); font-size: 9.5px; margin-left: auto; white-space: nowrap; }
+</style></head>
+<body><div class="page">
+  <div class="title"><h1>One operational data layer: from network and outside signals to energy savings that keep every promise</h1></div>
+  <div class="cols">
+    <!-- IN -->
+    <div>
+      <div class="head">DATA COMING IN</div>
+      <div class="stack">
+        <div class="box op"><h3>FROM THE NETWORK · OPERATOR</h3><ul>
+          <li>Where the cells are <small>and which cell takes over when one sleeps</small></li>
+          <li>How busy each cell is <small>measured every 15 minutes</small></li>
+          <li>How busy each cell will be <small>the operator's forecast, per hour</small></li>
+          <li>How much power each cell draws <small>busy, idle and asleep</small></li></ul></div>
+        <div class="box op"><h3>FROM THE BUSINESS · OPERATOR</h3><ul>
+          <li>Promises made to customers <small>coverage always on, plan speeds, a hospital's slice</small></li>
+          <li>The energy goal and its rules <small>save 15% at night; when a cell may sleep</small></li></ul></div>
+        <div class="box ext"><h3>FROM OUTSIDE THE NETWORK</h3><ul>
+          <li>Electricity market <small>price and carbon per hour</small></li>
+          <li>City transit <small>live alerts, such as a suspended train</small></li>
+          <li style="color:var(--amber);font-size:10px">No individual user's data is needed</li></ul></div>
+      </div>
+    </div>
+    <div class="arrow"><span>▶</span><span>▶</span><span style="color:var(--amber)">▶</span></div>
+    <!-- ATLAS -->
+    <div class="atlas">
+      <div class="brand">MongoDB Atlas <span>one place for all of it</span></div>
+      <div class="grid2">
+        <div class="cell"><b>The live network</b><i>cells on a map, load over time, forecast, who covers whom</i>
+          <span class="tag">geospatial</span> <span class="tag">time series</span> <span class="tag">graph</span></div>
+        <div class="cell"><b>The business rules</b><i>promises, the energy goal and policy</i><span class="tag">documents</span></div>
+        <div class="cell partner"><b>The world outside</b><i>electricity price and carbon, transit alerts</i><span class="tag">time series</span> <span class="tag">documents</span></div>
+        <div class="cell"><b>What the agent learned</b><i>lessons from past nights, found by meaning</i><span class="tag">vector search</span></div>
+      </div>
+      <div class="head" style="margin:2px 0 0;color:var(--green)">THREE QUESTIONS, ONE QUERY EACH</div>
+      <div class="q"><b>Can this cell sleep?</b><i>load now and next hour, room on the cell next door, every promise</i></div>
+      <div class="q"><b>Which cells does this alert touch?</b><i>sleeping cells near the station, how fast each is back</i></div>
+      <div class="q"><b>Have we seen a night like this before?</b><i>past lessons by meaning: transit sites, after midnight</i></div>
+    </div>
+    <div class="arrow"><span>▶</span><span>▶</span><span>▶</span></div>
+    <!-- OUT -->
+    <div class="out">
+      <div class="head">DECISIONS GOING OUT</div>
+      <div class="stack">
+        <div class="box agents"><h3>AI AGENT</h3><p>Puts idle cells to sleep within the operator's rules. On a transit alert, wakes cells before the crowd arrives, then writes down what it learned</p></div>
+        <div class="box radio"><h3>THE RADIOS' OWN WAKE-UP</h3><p>The safety net: a sleeping cell wakes when the cell beside it gets too busy. No AI in the loop</p></div>
+        <div class="box net"><h3>NETWORK</h3><p>Cells sleep and wake, cell by cell; the coverage layer always stays on</p></div>
+        <div class="box noc"><h3>NOC ENGINEER</h3><p>Decides whether a lesson becomes a standing rule in the energy policy</p></div>
+        <div class="box rep"><h3>REPORTING</h3><p>Energy, cost and carbon saved, per cell and hour</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="band"><b>When conditions change</b>
+    <span>a transit alert reaches the agent at once, before the crowd; a restarted watcher resumes where it left off</span>
+    <small>MongoDB change streams</small></div>
+</div></body></html>
