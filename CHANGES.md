@@ -10,6 +10,13 @@ co-brand, the robotaxi page's network agent is "NETWORK AGENT", the tier
 KPI reads "what the operator bills", and the code's comments say the sites
 are no operator's real network. The seeded data never named one.
 
+### Help: the night steps follow the blog
+
+The agent's sleep checks start at 20:00, when the energy intent starts
+(not 18:00), and step 2 says why the agent acts on the alert: the radios
+wake cells only once people feel the congestion, which is what happened at
+Grand Central in October.
+
 ## 2026-11-30
 
 ### Night shift: the agent wakes cells before the crowd, and learns how far it spreads
