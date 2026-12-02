@@ -14,6 +14,7 @@ network map's dark style). Run after a change to the scenarios' data:
   green-cell-sleep-query.png     green.py        a capacity cell and the energy policy beside "Can this cell sleep?"
   green-night-incident.png       night.py        the transit alert, the lesson, the night's events and power
   fleet-architecture.png         architecture.html  data in and out of the operational data layer
+  reference-architecture.png     reference.py    the Solutions Library item's reference architecture
 
 tools/diagrams/svg.py draws four of them as SVG too, for the Solutions
 Library; re-run it after a data change as well.
@@ -108,7 +109,7 @@ def main():
         tmp = Path(tmp)
         profile = str(tmp / "chrome")
         for gen, name in [("ride", "ride-request-route-query"), ("ota", "ota-vehicle-quote-query"),
-                          ("green", "green-cell-sleep-query")]:
+                          ("green", "green-cell-sleep-query"), ("reference", "reference-architecture")]:
             html = tmp / f"{name}.html"
             subprocess.run([sys.executable, str(HERE / f"{gen}.py"), str(html)], check=True)
             shot(html, OUT / f"{name}.png", profile)
