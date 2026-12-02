@@ -269,8 +269,9 @@ TIMESERIES = {"ran_pm_counters": "minutes", "grid_signals": "hours"}
 
 def can_sleep_pipeline(at: datetime.datetime) -> list[dict]:
     """'Can this cell sleep?' (a 5G capacity cell, a 'capacity carrier' in vendor terms): inventory, live PM counters (p95 of the
-    last 15 minutes), the forecast, the coverage relation and the service
-    promises, joined in one aggregation over ran_cells."""
+    last 15 minutes), the forecast, the coverage relation, the service
+    promises and the operator's limits (energy_policy), joined in one aggregation over ran_cells.
+    The limits are read from the database, so a changed limit applies to the next verdict."""
     hour = max(0, min(9, int((at - START).total_seconds() // 3600)))
     return [
         {"$match": {"market": MARKET, "cluster": CLUSTER, "layer": "capacity"}},
@@ -293,7 +294,10 @@ def can_sleep_pipeline(at: datetime.datetime) -> list[dict]:
             "from": "ran_cells", "startWith": "$isESCoveredBy", "connectFromField": "isESCoveredBy",
             "connectToField": "_id", "maxDepth": 0, "as": "takes_over"}},
         {"$lookup": {"from": "service_commitments", "localField": "_id", "foreignField": "cell_ids", "as": "promises"}},
+        # the operator's limits are a document, not constants in the code
+        {"$lookup": {"from": "energy_policy", "localField": "cluster", "foreignField": "cluster", "as": "policy"}},
         {"$set": {
+            "limit": {"$first": "$policy.sleep_if"},
             "load_now": {"$first": {"$first": "$now.load_p95"}},
             "load_next_hour": {"$first": "$forecast.next_hour_max"},
             "coverage_after_offload": {"$add": [10, {"$multiply": [2.65, {"$first": "$forecast.next_hour_max"}]}]}}},
@@ -303,9 +307,9 @@ def can_sleep_pipeline(at: datetime.datetime) -> list[dict]:
             "coverage_after_offload": {"$round": ["$coverage_after_offload", 1]},
             "takes_over": "$takes_over._id", "blocking_promises": "$promises._id",
             "safe_to_sleep": {"$and": [   # no measurement or no forecast means: not safe
-                {"$lt": [{"$ifNull": ["$load_now", 999]}, POLICY["sleep_fcst_lt"]]},
-                {"$lt": [{"$ifNull": ["$load_next_hour", 999]}, POLICY["sleep_fcst_lt"]]},
-                {"$lt": [{"$ifNull": ["$coverage_after_offload", 999]}, POLICY["cov_after_offload_lt"]]},
+                {"$lt": [{"$ifNull": ["$load_now", 999]}, "$limit.forecast_load_next_hour_lt_pct"]},
+                {"$lt": [{"$ifNull": ["$load_next_hour", 999]}, "$limit.forecast_load_next_hour_lt_pct"]},
+                {"$lt": [{"$ifNull": ["$coverage_after_offload", 999]}, "$limit.coverage_after_offload_lt_pct"]},
                 {"$eq": [{"$size": "$promises"}, 0]}]}}},
         {"$sort": {"safe_to_sleep": -1, "load_now": 1}},
     ]

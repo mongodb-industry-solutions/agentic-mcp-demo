@@ -694,11 +694,12 @@ function docs(t, evId) {
 }
 
 const HERO = [
-  { id: "can-sleep", title: "Can this cell sleep?", sub: "5 sources, 1 query", coll: "ran_cells",
-    note: "The agent's safety check before every sleep decision (the next tab runs it on Atlas): one aggregation joins the inventory, the live 3GPP counters (time series), the load forecast, the coverage relation (graph) and the service promises, and returns a verdict per cell.",
+  { id: "can-sleep", title: "Can this cell sleep?", sub: "6 sources, 1 query", coll: "ran_cells",
+    note: "The agent's safety check before every sleep decision (the next tab runs it on Atlas): one aggregation joins the inventory, the live 3GPP counters (time series), the load forecast, the coverage relation (graph), the service promises and the operator's limits, and returns a verdict per cell.",
     callouts: [["$match", "the capacity cells in the area"], ["ran_pm_counters", "live counters: p95 load of the last 15 minutes"],
                ["$percentile", "computed in the database, on the time series"], ["ran_load_forecast", "the next hour's forecast"],
                ["$graphLookup", "who takes over: the coverage cell (isESCoveredBy)"], ["service_commitments", "promises that forbid sleeping"],
+               ["energy_policy", "the operator's limits, read from Atlas: change one, the next verdict uses it"],
                ["safe_to_sleep", "one verdict, every reason visible"]],
     code: `db.ran_cells.aggregate([
   { $match: { market: "NYC", cluster: "Midtown", layer: "capacity" } },
@@ -723,7 +724,11 @@ const HERO = [
   { $lookup: {
       from: "service_commitments", localField: "_id", foreignField: "cell_ids",
       as: "promises" } },
+  { $lookup: {   // the operator's limits, stored as data
+      from: "energy_policy", localField: "cluster", foreignField: "cluster",
+      as: "policy" } },
   { $set: {
+      limit: { $first: "$policy.sleep_if" },
       load_now: { $first: { $first: "$now.load_p95" } },
       load_next_hour: { $first: "$forecast.next_hour_max" },
       coverage_after_offload: { $add: [10, { $multiply: [2.65, { $first: "$forecast.next_hour_max" }] }] } } },
@@ -732,9 +737,9 @@ const HERO = [
       takes_over: "$takes_over._id",
       blocking_promises: "$promises._id",
       safe_to_sleep: { $and: [
-        { $lt: [{ $ifNull: ["$load_now", 999] }, 15] },          // no measurement: not safe
-        { $lt: [{ $ifNull: ["$load_next_hour", 999] }, 15] },
-        { $lt: [{ $ifNull: ["$coverage_after_offload", 999] }, 55] },
+        { $lt: [{ $ifNull: ["$load_now", 999] }, "$limit.forecast_load_next_hour_lt_pct"] },   // no measurement: not safe
+        { $lt: [{ $ifNull: ["$load_next_hour", 999] }, "$limit.forecast_load_next_hour_lt_pct"] },
+        { $lt: [{ $ifNull: ["$coverage_after_offload", 999] }, "$limit.coverage_after_offload_lt_pct"] },
         { $eq: [{ $size: "$promises" }, 0] } ] } } }
 ])` },
   { id: "run-sleep", title: "▶ Run it on Atlas", sub: "Can this cell sleep? · live", run: "can-sleep", coll: "ran_cells", code: "", callouts: [],
