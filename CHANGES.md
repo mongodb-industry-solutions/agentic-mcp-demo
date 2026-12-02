@@ -2,6 +2,15 @@
 
 ## 2026-12-02
 
+### "Can this cell sleep?" reads the operator's limits from Atlas
+
+The hero query looks up the cluster's `energy_policy` document and compares
+the load, the forecast and the coverage after offload with its `sleep_if`
+limits, instead of the 15 % and 55 % written into the pipeline. Change a
+limit in the policy and the next verdict uses it, as the Solutions Library
+item says ("store limits as data"). The verdicts are the same as before
+for the seeded policy. The Hero queries popup shows the same stage.
+
 ### Diagrams as SVG for the Solutions Library
 
 `tools/diagrams/svg.py` draws four diagrams as SVG into `web/help_img/`,
