@@ -1,5 +1,19 @@
 # CHANGES.md
 
+## 2026-12-02
+
+### Diagrams as SVG for the Solutions Library
+
+`tools/diagrams/svg.py` draws four diagrams as SVG into `web/help_img/`,
+next to the help page's PNGs: the two operational data layer diagrams
+(robotaxis, `fleet-architecture.svg`; night shift, `green-data-layer.svg`),
+the night's incident and "Can this cell sleep?". It uses the same
+generators as `render.py`: Chrome prints each one to a vector PDF, and
+PyMuPDF turns it into SVG with the text as outlines, so the fonts need not
+be installed where the SVG is shown. PyMuPDF is only needed for this
+script, so it is not in `requirements.txt`. Re-run it after a data change,
+like `render.py`.
+
 ## 2026-12-01
 
 ### Network map: carrier-agnostic

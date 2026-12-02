@@ -15,6 +15,9 @@ network map's dark style). Run after a change to the scenarios' data:
   green-night-incident.png       night.py        the transit alert, the lesson, the night's events and power
   fleet-architecture.png         architecture.html  data in and out of the operational data layer
 
+tools/diagrams/svg.py draws four of them as SVG too, for the Solutions
+Library; re-run it after a data change as well.
+
 The documents come from web/fleet_network.py and web/ran_network.py. The
 night's power curve, events and lesson come from the night page's own
 simulation, read from a running network map (--base) in headless Chrome; the OTA picture's table is
