@@ -1,5 +1,15 @@
 # CHANGES.md
 
+## 2026-12-03
+
+### Sharp MongoDB logo in the reference architecture
+
+The MongoDB logo in `tools/diagrams/icons/` was 4808 px wide and shown about
+100 px wide, and some browsers blurred it in the SVG (on GitHub, for
+example). It's now 408 px wide, four times its display size, and
+`reference-architecture.{svg,png}` are re-rendered; the SVG shrinks from
+1.2 MB to 960 KB. Nothing else in the diagram changes.
+
 ## 2026-12-02
 
 ### Reference architecture diagram for the Solutions Library
