@@ -2,6 +2,28 @@
 
 ## 2026-12-02
 
+### Reference architecture diagram for the Solutions Library
+
+`tools/diagrams/reference.py` draws the Solutions Library item's reference
+architecture into `web/help_img/reference-architecture.{svg,png}`, in the
+style of the published Solutions Library diagrams: the data sources on the
+left, MongoDB Atlas as the operational data layer in the middle, the agents
+on Atlas Agent Engine and the applications on the right, the NOC engineer
+and the fleet at the edge. Numbered steps on the arrows follow the item's
+agent loop (sense, decide, act within limits, record, learn). The energy and
+network agents are drawn dotted, because the network map replays their
+decisions. The icons in `tools/diagrams/icons/` are from the MongoDB brand
+kit. `svg.py` and `render.py` draw it with the other diagrams.
+
+### "Can this cell sleep?" reads the operator's limits from Atlas
+
+The hero query looks up the cluster's `energy_policy` document and compares
+the load, the forecast and the coverage after offload with its `sleep_if`
+limits, instead of the 15 % and 55 % written into the pipeline. Change a
+limit in the policy and the next verdict uses it, as the Solutions Library
+item says ("store limits as data"). The verdicts are the same as before
+for the seeded policy. The Hero queries popup shows the same stage.
+
 ### Diagrams as SVG for the Solutions Library
 
 `tools/diagrams/svg.py` draws four diagrams as SVG into `web/help_img/`,
