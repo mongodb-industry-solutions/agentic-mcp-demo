@@ -14,6 +14,7 @@ help page's PNGs (same generators as render.py, 960x540):
   green-data-layer.svg        green-architecture.html  the same for the night shift's energy savings
   green-night-incident.svg    night.py                 the transit alert, the lesson, the night's events and power
   green-cell-sleep-query.svg  green.py                 what Atlas reads to answer "Can this cell sleep?"
+  reference-architecture.svg  reference.py             the Solutions Library item's reference architecture
 
 Chrome prints each diagram to a one-page vector PDF, and PyMuPDF turns the
 page into SVG with the text as outlines, so the fonts need not be installed
@@ -68,6 +69,9 @@ def main():
         html = tmp / "green-cell-sleep-query.html"
         subprocess.run([sys.executable, str(HERE / "green.py"), str(html)], check=True)
         svg(html, "green-cell-sleep-query", profile)
+        html = tmp / "reference-architecture.html"
+        subprocess.run([sys.executable, str(HERE / "reference.py"), str(html)], check=True)
+        svg(html, "reference-architecture", profile)
         power = tmp / "power.json"
         power.write_text(json.dumps(asyncio.run(night_power(args.base, str(tmp / "chrome-cdp")))))
         html = tmp / "green-night-incident.html"
